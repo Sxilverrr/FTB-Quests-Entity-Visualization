@@ -1,18 +1,15 @@
 package com.sxilverr.ftbquestsentityvis.client;
 
-import com.mojang.brigadier.StringReader;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-@Environment(EnvType.CLIENT)
 public final class EntityNbt {
     private EntityNbt() {
     }
@@ -26,7 +23,7 @@ public final class EntityNbt {
             return List.of(trimmed);
         }
         try {
-            Tag tag = new TagParser(new StringReader(trimmed)).readValue();
+            Tag tag = TagParser.create(NbtOps.INSTANCE).parseFully(trimmed);
             if (tag instanceof ListTag list) {
                 List<String> variants = new ArrayList<>(list.size());
                 for (Tag element : list) {
@@ -60,7 +57,7 @@ public final class EntityNbt {
             return new CompoundTag();
         }
         try {
-            return TagParser.parseTag(trimmed);
+            return TagParser.parseCompoundFully(trimmed);
         } catch (Throwable ignored) {
             return null;
         }

@@ -17,7 +17,7 @@ public abstract class QuestObjectBaseClientMixin {
     @Unique private EntityIcon ftbquestsentityvis$entityIconCache;
 
     @Inject(method = "getIcon", at = @At("HEAD"), cancellable = true, remap = false)
-    private void ftbquestsentityvis$entityIcon(CallbackInfoReturnable<Icon> cir) {
+    private void ftbquestsentityvis$entityIcon(CallbackInfoReturnable<Icon<?>> cir) {
         if (!((Object) this instanceof IEntityIcon host)) {
             return;
         }

@@ -6,7 +6,7 @@ import com.sxilverr.ftbquestsentityvis.duck.IEntityIcon;
 import com.sxilverr.ftbquestsentityvis.duck.IEntityVis;
 import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftblibrary.icon.ItemIcon;
-import dev.ftb.mods.ftblibrary.ui.ContextMenuItem;
+import dev.ftb.mods.ftblibrary.client.gui.widget.ContextMenuItem;
 import dev.ftb.mods.ftbquests.client.gui.ContextMenuBuilder;
 import dev.ftb.mods.ftbquests.client.gui.quests.QuestScreen;
 import dev.ftb.mods.ftbquests.quest.QuestObjectBase;
@@ -25,8 +25,8 @@ import java.util.List;
 
 @Mixin(ContextMenuBuilder.class)
 public abstract class ContextMenuBuilderMixin {
-    @Unique private static final Icon ftbquestsentityvis$SHOW_ENTITY_ICON = ItemIcon.getItemIcon(Items.ENDER_EYE);
-    @Unique private static final Icon ftbquestsentityvis$REMOVE_ICON = ItemIcon.getItemIcon(Items.BARRIER);
+    @Unique private static final Icon<?> ftbquestsentityvis$SHOW_ENTITY_ICON = ItemIcon.ofItem(Items.ENDER_EYE);
+    @Unique private static final Icon<?> ftbquestsentityvis$REMOVE_ICON = ItemIcon.ofItem(Items.BARRIER);
 
     @Shadow(remap = false) @Final private QuestObjectBase object;
     @Shadow(remap = false) @Final private QuestScreen screen;
@@ -34,7 +34,7 @@ public abstract class ContextMenuBuilderMixin {
     @ModifyArg(
             method = "openContextMenu",
             at = @At(value = "INVOKE",
-                    target = "Ldev/ftb/mods/ftblibrary/ui/BaseScreen;openContextMenu(Ljava/util/List;)Ldev/ftb/mods/ftblibrary/ui/ContextMenu;",
+                    target = "Ldev/ftb/mods/ftblibrary/client/gui/widget/BaseScreen;openContextMenu(Ljava/util/List;)Ldev/ftb/mods/ftblibrary/client/gui/widget/ContextMenu;",
                     remap = false),
             remap = false)
     private List<ContextMenuItem> ftbquestsentityvis$addEntityIconItems(List<ContextMenuItem> menu) {
@@ -67,7 +67,7 @@ public abstract class ContextMenuBuilderMixin {
     }
 
     @Unique
-    private static ContextMenuItem ftbquestsentityvis$item(String key, Icon icon, Runnable action) {
+    private static ContextMenuItem ftbquestsentityvis$item(String key, Icon<?> icon, Runnable action) {
         return new ContextMenuItem(Component.translatable("ftbquestsentityvis." + key), icon, b -> action.run());
     }
 }

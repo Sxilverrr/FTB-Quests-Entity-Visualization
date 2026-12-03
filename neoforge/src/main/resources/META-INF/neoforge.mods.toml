@@ -18,7 +18,7 @@ config = "ftbquestsentityvis.mixins.json"
 [[dependencies.${id}]]
 modId = "neoforge"
 type = "required"
-versionRange = "[21.1,)"
+versionRange = "[21.11,)"
 ordering = "NONE"
 side = "BOTH"
 
@@ -42,17 +42,3 @@ type = "required"
 versionRange = "${ftb_library_dep}"
 ordering = "AFTER"
 side = "BOTH"
-
-[[dependencies.${id}]]
-modId = "questsadditions"
-type = "optional"
-versionRange = "*"
-ordering = "AFTER"
-side = "BOTH"
-
-[[dependencies.${id}]]
-modId = "fancytoasts"
-type = "optional"
-versionRange = "*"
-ordering = "AFTER"
-side = "CLIENT"

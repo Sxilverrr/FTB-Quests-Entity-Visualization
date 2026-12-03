@@ -1,22 +1,20 @@
 package com.sxilverr.ftbquestsentityvis.client;
 
 import com.sxilverr.ftbquestsentityvis.EntityVisSettings;
+import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
 import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftbquests.quest.QuestObject;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
 import java.util.List;
 
-@Environment(EnvType.CLIENT)
-public class CyclingEntityIcon extends Icon {
+public class CyclingEntityIcon extends Icon<CyclingEntityIcon> {
     private final TagKey<EntityType<?>> tag;
     private final EntityVisSettings settings;
     private final QuestObject owner;
@@ -31,11 +29,11 @@ public class CyclingEntityIcon extends Icon {
         this.owner = owner;
     }
 
-    public static List<ResourceLocation> entitiesIn(TagKey<EntityType<?>> tag) {
+    public static List<Identifier> entitiesIn(TagKey<EntityType<?>> tag) {
         if (tag == null) {
             return List.of();
         }
-        return BuiltInRegistries.ENTITY_TYPE.getTag(tag)
+        return BuiltInRegistries.ENTITY_TYPE.get(tag)
                 .map(set -> set.stream().map(holder -> BuiltInRegistries.ENTITY_TYPE.getKey(holder.value())).toList())
                 .orElse(List.of());
     }
@@ -55,7 +53,11 @@ public class CyclingEntityIcon extends Icon {
     }
 
     @Override
-    public void draw(GuiGraphics graphics, int x, int y, int w, int h) {
+    public IconRenderer<CyclingEntityIcon> getRenderer() {
+        return CyclingEntityIcon::draw;
+    }
+
+    private void draw(GuiGraphics graphics, int x, int y, int w, int h) {
         List<EntityIcon> icons = getIcons();
         if (!icons.isEmpty()) {
             icons.get(EntityIcon.cycleIndex(settings.cycleSeconds, icons.size())).draw(graphics, x, y, w, h);

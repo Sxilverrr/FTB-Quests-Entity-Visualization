@@ -3,7 +3,7 @@ package com.sxilverr.ftbquestsentityvis.mixin;
 import com.sxilverr.ftbquestsentityvis.client.EntityIconScreen;
 import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftblibrary.icon.ItemIcon;
-import dev.ftb.mods.ftblibrary.ui.ContextMenuItem;
+import dev.ftb.mods.ftblibrary.client.gui.widget.ContextMenuItem;
 import dev.ftb.mods.ftbquests.client.gui.quests.QuestPanel;
 import dev.ftb.mods.ftbquests.client.gui.quests.QuestScreen;
 import dev.ftb.mods.ftbquests.quest.Chapter;
@@ -22,7 +22,7 @@ import java.util.stream.IntStream;
 
 @Mixin(QuestPanel.class)
 public abstract class QuestPanelMixin {
-    @Unique private static final Icon ftbquestsentityvis$SHOW_ENTITY_ICON = ItemIcon.getItemIcon(Items.ENDER_EYE);
+    @Unique private static final Icon<?> ftbquestsentityvis$SHOW_ENTITY_ICON = ItemIcon.ofItem(Items.ENDER_EYE);
 
     @Shadow(remap = false) @Final private QuestScreen questScreen;
     @Shadow(remap = false) protected double questX;
@@ -31,7 +31,7 @@ public abstract class QuestPanelMixin {
     @ModifyArg(
             method = "mousePressed",
             at = @At(value = "INVOKE",
-                    target = "Ldev/ftb/mods/ftbquests/client/gui/quests/QuestScreen;openContextMenu(Ljava/util/List;)Ldev/ftb/mods/ftblibrary/ui/ContextMenu;",
+                    target = "Ldev/ftb/mods/ftbquests/client/gui/quests/QuestScreen;openContextMenu(Ljava/util/List;)Ldev/ftb/mods/ftblibrary/client/gui/widget/ContextMenu;",
                     remap = false),
             remap = false)
     private List<ContextMenuItem> ftbquestsentityvis$addShowEntity(List<ContextMenuItem> menu) {

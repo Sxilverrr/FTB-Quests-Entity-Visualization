@@ -55,6 +55,7 @@ dependencies {
     modLocalRuntime("dev.ftb.mods:ftb-library-neoforge:${common.mod.dep("ftb_library")}") { isTransitive = false }
     modLocalRuntime("dev.ftb.mods:ftb-teams-neoforge:${common.mod.dep("ftb_teams")}") { isTransitive = false }
     modLocalRuntime("dev.ftb.mods:ftb-quests-neoforge:${common.mod.dep("ftb_quests")}") { isTransitive = false }
+    "forgeRuntimeLibrary"("de.marhali:json5-java:3.0.0")
 
     commonBundle(project(common.path, "namedElements")) { isTransitive = false }
     shadowBundle(project(common.path, "transformProductionNeoForge")) { isTransitive = false }
@@ -69,10 +70,8 @@ loom {
 
 java {
     withSourcesJar()
-    val java = if (stonecutter.eval(minecraft, ">=1.20.5"))
-        JavaVersion.VERSION_21 else JavaVersion.VERSION_17
-    targetCompatibility = java
-    sourceCompatibility = java
+    targetCompatibility = JavaVersion.VERSION_21
+    sourceCompatibility = JavaVersion.VERSION_21
 }
 
 tasks.jar {
@@ -92,14 +91,13 @@ tasks.shadowJar {
 }
 
 tasks.processResources {
-    properties(listOf("META-INF/neoforge.mods.toml", "pack.mcmeta"),
+    properties(listOf("META-INF/neoforge.mods.toml"),
         "id" to mod.id,
         "name" to mod.name,
         "version" to mod.version,
         "minecraft" to common.mod.prop("mc_dep_forgelike"),
         "ftb_quests_dep" to common.mod.prop("ftb_quests_dep_forgelike"),
-        "ftb_library_dep" to common.mod.prop("ftb_library_dep_forgelike"),
-        "pack_format" to common.mod.prop("pack_format")
+        "ftb_library_dep" to common.mod.prop("ftb_library_dep_forgelike")
     )
 }
 

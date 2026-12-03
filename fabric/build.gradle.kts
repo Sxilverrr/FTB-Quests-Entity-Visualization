@@ -54,6 +54,9 @@ dependencies {
     modImplementation("dev.architectury:architectury-fabric:${common.mod.dep("architectury")}") { isTransitive = false }
     modImplementation("dev.ftb.mods:ftb-library-fabric:${common.mod.dep("ftb_library")}") { isTransitive = false }
     modImplementation("dev.ftb.mods:ftb-quests-fabric:${common.mod.dep("ftb_quests")}") { isTransitive = false }
+    modLocalRuntime("dev.ftb.mods:ftb-teams-fabric:${common.mod.dep("ftb_teams")}") { isTransitive = false }
+    modLocalRuntime("teamreborn:energy:4.1.0") { isTransitive = false }
+    localRuntime("de.marhali:json5-java:3.0.0")
 
     modImplementation("me.shedaniel.cloth:cloth-config-fabric:${common.mod.dep("cloth_config")}") {
         exclude(group = "net.fabricmc.fabric-api")
@@ -73,10 +76,8 @@ loom {
 
 java {
     withSourcesJar()
-    val java = if (stonecutter.eval(minecraft, ">=1.20.5"))
-        JavaVersion.VERSION_21 else JavaVersion.VERSION_17
-    targetCompatibility = java
-    sourceCompatibility = java
+    targetCompatibility = JavaVersion.VERSION_21
+    sourceCompatibility = JavaVersion.VERSION_21
 }
 
 tasks.jar {
@@ -96,13 +97,12 @@ tasks.shadowJar {
 }
 
 tasks.processResources {
-    properties(listOf("fabric.mod.json", "pack.mcmeta"),
+    properties(listOf("fabric.mod.json"),
         "id" to mod.id,
         "name" to mod.name,
         "version" to mod.version,
         "minecraft" to common.mod.prop("mc_dep_fabric"),
-        "ftb_quests_dep" to common.mod.prop("ftb_quests_dep_fabric"),
-        "pack_format" to common.mod.prop("pack_format")
+        "ftb_quests_dep" to common.mod.prop("ftb_quests_dep_fabric")
     )
 }
 

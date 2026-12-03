@@ -1,17 +1,15 @@
 package com.sxilverr.ftbquestsentityvis.client;
 
-import dev.ftb.mods.ftblibrary.config.ConfigGroup;
-import dev.ftb.mods.ftblibrary.config.NameMap;
+import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
+import dev.ftb.mods.ftblibrary.util.NameMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -20,7 +18,6 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-@Environment(EnvType.CLIENT)
 public final class EntityVariants {
     public record Variant(String label, String nbt) {
     }
@@ -35,7 +32,7 @@ public final class EntityVariants {
     private EntityVariants() {
     }
 
-    public static void addNbtControls(ConfigGroup config, ResourceLocation entityId, String current, Consumer<String> setNbt) {
+    public static void addNbtControls(EditableConfigGroup config, Identifier entityId, String current, Consumer<String> setNbt) {
         String original = current == null ? "" : current.trim();
         List<String> currentVariants = EntityNbt.split(original);
 
@@ -92,14 +89,14 @@ public final class EntityVariants {
         return options.stream().filter(option -> EntityNbt.sameCompound(option.nbt(), nbt)).findFirst().orElse(null);
     }
 
-    private static NameMap<Variant> nameMap(ResourceLocation entityId, Variant def, List<Variant> options) {
+    private static NameMap<Variant> nameMap(Identifier entityId, Variant def, List<Variant> options) {
         return NameMap.of(def, options)
                 .nameKey(Variant::label)
                 .icon(v -> new EntityIcon(entityId, v.nbt()))
                 .create();
     }
 
-    public static List<Variant> forEntity(ResourceLocation entityId) {
+    public static List<Variant> forEntity(Identifier entityId) {
         if (entityId == null) {
             return List.of();
         }
@@ -115,7 +112,7 @@ public final class EntityVariants {
         return list;
     }
 
-    private static List<Variant> specificVariants(ResourceLocation entityId) {
+    private static List<Variant> specificVariants(Identifier entityId) {
         if (!"minecraft".equals(entityId.getNamespace())) {
             return List.of();
         }
@@ -145,18 +142,17 @@ public final class EntityVariants {
         };
     }
 
-    private static Entity createProbe(ResourceLocation entityId) {
+    private static Entity createProbe(Identifier entityId) {
         Level level = Minecraft.getInstance().level;
-        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(entityId);
         try {
-            return level == null || type == null ? null : type.create(level);
+            return level == null ? null : BuiltInRegistries.ENTITY_TYPE.getValue(entityId).create(level, EntitySpawnReason.LOAD);
         } catch (Throwable ignored) {
             return null;
         }
     }
 
     private static Variant nametag(String name) {
-        return new Variant(name, "{CustomName:'\"" + name + "\"'}");
+        return new Variant(name, "{CustomName:\"" + name + "\"}");
     }
 
     private static List<Variant> with(List<Variant> base, Variant... extra) {

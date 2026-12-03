@@ -4,9 +4,9 @@ import com.sxilverr.ftbquestsentityvis.client.EntityComponent;
 import com.sxilverr.ftbquestsentityvis.client.EntityIconScreen;
 import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftblibrary.icon.ItemIcon;
-import dev.ftb.mods.ftblibrary.ui.ContextMenuItem;
-import dev.ftb.mods.ftblibrary.ui.Panel;
-import dev.ftb.mods.ftblibrary.util.client.ImageComponent;
+import dev.ftb.mods.ftblibrary.client.gui.widget.ContextMenuItem;
+import dev.ftb.mods.ftblibrary.client.gui.widget.Panel;
+import dev.ftb.mods.ftblibrary.client.util.ImageComponent;
 import dev.ftb.mods.ftbquests.client.gui.quests.ViewQuestPanel;
 import dev.ftb.mods.ftbquests.quest.Quest;
 import net.minecraft.network.chat.Component;
@@ -23,7 +23,7 @@ import java.util.List;
 
 @Mixin(ViewQuestPanel.class)
 public abstract class ViewQuestPanelMixin {
-    @Unique private static final Icon ftbquestsentityvis$SHOW_ENTITY_ICON = ItemIcon.getItemIcon(Items.ENDER_EYE);
+    @Unique private static final Icon<?> ftbquestsentityvis$SHOW_ENTITY_ICON = ItemIcon.ofItem(Items.ENDER_EYE);
 
     @Shadow(remap = false) private Quest quest;
 
@@ -38,7 +38,7 @@ public abstract class ViewQuestPanelMixin {
     @ModifyArg(
             method = "openEditButtonContextMenu",
             at = @At(value = "INVOKE",
-                    target = "Ldev/ftb/mods/ftblibrary/ui/BaseScreen;openContextMenu(Ljava/util/List;)Ldev/ftb/mods/ftblibrary/ui/ContextMenu;",
+                    target = "Ldev/ftb/mods/ftblibrary/client/gui/widget/BaseScreen;openContextMenu(Ljava/util/List;)Ldev/ftb/mods/ftblibrary/client/gui/widget/ContextMenu;",
                     remap = false),
             remap = false)
     private List<ContextMenuItem> ftbquestsentityvis$addShowEntity(List<ContextMenuItem> menu) {
@@ -68,21 +68,13 @@ public abstract class ViewQuestPanelMixin {
             self.getGui().openGui();
             if (accepted) {
                 String serialized = component.toString();
-                //? if >=1.21.1 {
-                /*quest.modifyTranslatableListValue(dev.ftb.mods.ftbquests.quest.translation.TranslationKey.QUEST_DESC, list -> {
+                quest.modifyTranslatableListValue(dev.ftb.mods.ftbquests.quest.translation.TranslationKey.QUEST_DESC, list -> {
                     if (line == -1) {
                         appendToPage(list, List.of(serialized), getCurrentPage());
                     } else {
                         list.set(line, serialized);
                     }
-                });*/
-                //?} else {
-                if (line == -1) {
-                    appendToPage(quest.getRawDescription(), List.of(serialized), getCurrentPage());
-                } else {
-                    quest.getRawDescription().set(line, serialized);
-                }
-                //?}
+                });
                 EntityIconScreen.send(quest);
                 self.refreshWidgets();
             }

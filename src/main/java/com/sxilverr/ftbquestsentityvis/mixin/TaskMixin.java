@@ -21,40 +21,24 @@ public abstract class TaskMixin implements IEntityIcon {
     }
 
     @Inject(method = "writeData", at = @At("TAIL"), remap = false)
-    //? if >=1.21.1 {
-    /*private void ftbquestsentityvis$writeData(CompoundTag nbt, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {*/
-    //?} else {
-    private void ftbquestsentityvis$writeData(CompoundTag nbt, CallbackInfo ci) {
-    //?}
+    private void ftbquestsentityvis$writeData(CompoundTag nbt, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {
         if (ftbquestsentityvis$icon.enabled || ftbquestsentityvis$icon.entityId != null) {
             nbt.put(EntityVisSettings.ICON_KEY, ftbquestsentityvis$icon.write(new CompoundTag(), ""));
         }
     }
 
     @Inject(method = "readData", at = @At("TAIL"), remap = false)
-    //? if >=1.21.1 {
-    /*private void ftbquestsentityvis$readData(CompoundTag nbt, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {*/
-    //?} else {
-    private void ftbquestsentityvis$readData(CompoundTag nbt, CallbackInfo ci) {
-    //?}
-        ftbquestsentityvis$icon.read(nbt.getCompound(EntityVisSettings.ICON_KEY), "");
+    private void ftbquestsentityvis$readData(CompoundTag nbt, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {
+        ftbquestsentityvis$icon.read(nbt.getCompoundOrEmpty(EntityVisSettings.ICON_KEY), "");
     }
 
     @Inject(method = "writeNetData", at = @At("TAIL"), remap = false)
-    //? if >=1.21.1 {
-    /*private void ftbquestsentityvis$writeNetData(net.minecraft.network.RegistryFriendlyByteBuf buf, CallbackInfo ci) {*/
-    //?} else {
-    private void ftbquestsentityvis$writeNetData(FriendlyByteBuf buf, CallbackInfo ci) {
-    //?}
+    private void ftbquestsentityvis$writeNetData(net.minecraft.network.RegistryFriendlyByteBuf buf, CallbackInfo ci) {
         ftbquestsentityvis$icon.write(buf);
     }
 
     @Inject(method = "readNetData", at = @At("TAIL"), remap = false)
-    //? if >=1.21.1 {
-    /*private void ftbquestsentityvis$readNetData(net.minecraft.network.RegistryFriendlyByteBuf buf, CallbackInfo ci) {*/
-    //?} else {
-    private void ftbquestsentityvis$readNetData(FriendlyByteBuf buf, CallbackInfo ci) {
-    //?}
+    private void ftbquestsentityvis$readNetData(net.minecraft.network.RegistryFriendlyByteBuf buf, CallbackInfo ci) {
         ftbquestsentityvis$icon.read(buf);
     }
 }

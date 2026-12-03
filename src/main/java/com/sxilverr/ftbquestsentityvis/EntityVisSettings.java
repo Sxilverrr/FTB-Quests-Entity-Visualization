@@ -4,17 +4,17 @@ import com.sxilverr.ftbquestsentityvis.duck.OverrideMode;
 import com.sxilverr.ftbquestsentityvis.duck.SilhouetteMode;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.Objects;
 
 public final class EntityVisSettings {
-    public static final ResourceLocation DEFAULT_ENTITY = ResourceLocation.tryParse("minecraft:pig");
+    public static final Identifier DEFAULT_ENTITY = Identifier.tryParse("minecraft:pig");
     public static final String PREFIX = "entity_vis_";
     public static final String ICON_KEY = "ftbquestsentityvis_icon";
 
     public boolean enabled;
-    public ResourceLocation entityId;
+    public Identifier entityId;
     public float size = 1.0F;
     public float offsetX;
     public float offsetY;
@@ -87,25 +87,25 @@ public final class EntityVisSettings {
     }
 
     public void read(CompoundTag tag, String p) {
-        enabled = tag.getBoolean(p + "enabled");
-        entityId = tag.contains(p + "entity") ? ResourceLocation.tryParse(tag.getString(p + "entity")) : null;
-        size = tag.contains(p + "size") ? tag.getFloat(p + "size") : 1.0F;
-        offsetX = tag.getFloat(p + "offset_x");
-        offsetY = tag.getFloat(p + "offset_y");
-        rotation = tag.getFloat(p + "rotation");
-        spinMode = enumOr(OverrideMode.USE_GLOBAL, tag.getString(p + "spin_mode"));
-        idleMode = enumOr(OverrideMode.USE_GLOBAL, tag.getString(p + "idle_mode"));
-        walkMode = enumOr(OverrideMode.USE_GLOBAL, tag.getString(p + "walk_mode"));
+        enabled = tag.getBooleanOr(p + "enabled", false);
+        entityId = tag.contains(p + "entity") ? Identifier.tryParse(tag.getStringOr(p + "entity", "")) : null;
+        size = tag.getFloatOr(p + "size", 1.0F);
+        offsetX = tag.getFloatOr(p + "offset_x", 0.0F);
+        offsetY = tag.getFloatOr(p + "offset_y", 0.0F);
+        rotation = tag.getFloatOr(p + "rotation", 0.0F);
+        spinMode = enumOr(OverrideMode.USE_GLOBAL, tag.getStringOr(p + "spin_mode", ""));
+        idleMode = enumOr(OverrideMode.USE_GLOBAL, tag.getStringOr(p + "idle_mode", ""));
+        walkMode = enumOr(OverrideMode.USE_GLOBAL, tag.getStringOr(p + "walk_mode", ""));
         silhouetteMode = tag.contains(p + "silhouette_mode")
-                ? enumOr(SilhouetteMode.NONE, tag.getString(p + "silhouette_mode"))
-                : tag.getBoolean(p + "silhouette") ? SilhouetteMode.ALWAYS : SilhouetteMode.NONE;
-        useAsQuestIcon = tag.getBoolean(p + "use_as_quest_icon");
-        nbt = tag.getString(p + "nbt");
-        tagCycleMode = enumOr(OverrideMode.USE_GLOBAL, tag.getString(p + "tag_cycle_mode"));
-        cycleSeconds = tag.getFloat(tag.contains(p + "cycle_seconds") ? p + "cycle_seconds" : p + "tag_cycle_seconds");
-        skin = tag.getString(p + "skin");
-        slimArms = tag.getBoolean(p + "slim_arms");
-        nameTag = tag.getString(p + "name_tag");
+                ? enumOr(SilhouetteMode.NONE, tag.getStringOr(p + "silhouette_mode", ""))
+                : tag.getBooleanOr(p + "silhouette", false) ? SilhouetteMode.ALWAYS : SilhouetteMode.NONE;
+        useAsQuestIcon = tag.getBooleanOr(p + "use_as_quest_icon", false);
+        nbt = tag.getStringOr(p + "nbt", "");
+        tagCycleMode = enumOr(OverrideMode.USE_GLOBAL, tag.getStringOr(p + "tag_cycle_mode", ""));
+        cycleSeconds = tag.getFloatOr(tag.contains(p + "cycle_seconds") ? p + "cycle_seconds" : p + "tag_cycle_seconds", 0.0F);
+        skin = tag.getStringOr(p + "skin", "");
+        slimArms = tag.getBooleanOr(p + "slim_arms", false);
+        nameTag = tag.getStringOr(p + "name_tag", "");
     }
 
     public void write(FriendlyByteBuf buf) {
@@ -131,7 +131,7 @@ public final class EntityVisSettings {
     public void read(FriendlyByteBuf buf) {
         enabled = buf.readBoolean();
         String id = buf.readUtf();
-        entityId = id.isEmpty() ? null : ResourceLocation.tryParse(id);
+        entityId = id.isEmpty() ? null : Identifier.tryParse(id);
         size = buf.readFloat();
         offsetX = buf.readFloat();
         offsetY = buf.readFloat();

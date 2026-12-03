@@ -5,11 +5,11 @@ import com.sxilverr.ftbquestsentityvis.FTBQuestsEntityVisualization;
 import com.sxilverr.ftbquestsentityvis.duck.IEntityVis;
 import com.sxilverr.ftbquestsentityvis.duck.OverrideMode;
 import com.sxilverr.ftbquestsentityvis.duck.SilhouetteMode;
-import dev.ftb.mods.ftblibrary.config.ConfigCallback;
-import dev.ftb.mods.ftblibrary.config.ConfigGroup;
-import dev.ftb.mods.ftblibrary.config.NameMap;
-import dev.ftb.mods.ftblibrary.config.ui.EditConfigScreen;
-import dev.ftb.mods.ftblibrary.ui.ContextMenuItem;
+import dev.ftb.mods.ftblibrary.client.config.ConfigCallback;
+import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
+import dev.ftb.mods.ftblibrary.util.NameMap;
+import dev.ftb.mods.ftblibrary.client.config.gui.EditConfigScreen;
+import dev.ftb.mods.ftblibrary.client.gui.widget.ContextMenuItem;
 import dev.ftb.mods.ftbquests.client.gui.quests.QuestScreen;
 import dev.ftb.mods.ftbquests.net.EditObjectMessage;
 import dev.ftb.mods.ftbquests.quest.Chapter;
@@ -19,16 +19,13 @@ import dev.ftb.mods.ftbquests.quest.task.Task;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-@Environment(EnvType.CLIENT)
 public final class EntityIconScreen {
     private static final String KEY = "ftbquestsentityvis.config.";
     private static final String TASK_TITLE = "ftbquestsentityvis.edit_entity_icon";
@@ -70,40 +67,27 @@ public final class EntityIconScreen {
     }
 
     public static void createImage(QuestScreen screen, Chapter chapter, double x, double y) {
-        //? if >=1.21.1 {
-        /*ChapterImage image = new ChapterImage(chapter.getQuestFile().newID(), chapter);*/
-        //?} else {
-        ChapterImage image = new ChapterImage(chapter);
-        //?}
+        ChapterImage image = new ChapterImage(0L, chapter);
         EntityVisSettings vis = ((IEntityVis) (Object) image).ftbquestsentityvis$vis();
         vis.enabled = true;
         vis.entityId = EntityVisSettings.DEFAULT_ENTITY;
         image.setPosition(x, y);
         open(SHOW_TITLE, accepted -> {
             if (accepted) {
-                //? if >=1.21.1 {
-                /*dev.architectury.networking.NetworkManager.sendToServer(dev.ftb.mods.ftbquests.net.CreateObjectMessage.requestCreation(image));*/
-                //?} else {
-                chapter.addImage(image);
-                send(chapter);
-                //?}
+                dev.architectury.networking.NetworkManager.sendToServer(dev.ftb.mods.ftbquests.net.CreateObjectMessage.create(image, null, false));
             }
             screen.openGui();
         }, g -> image.fillConfigGroup(g.getOrCreateSubgroup("entity_image")));
     }
 
-    public static void open(String titleKey, ConfigCallback callback, Consumer<ConfigGroup> filler) {
-        ConfigGroup group = new ConfigGroup(FTBQuestsEntityVisualization.MODID, callback).setNameKey(titleKey);
+    public static void open(String titleKey, ConfigCallback callback, Consumer<EditableConfigGroup> filler) {
+        EditableConfigGroup group = new EditableConfigGroup(FTBQuestsEntityVisualization.MODID, callback).setNameKey(titleKey);
         filler.accept(group);
         new EditConfigScreen(group).openGui();
     }
 
     public static void send(QuestObjectBase object) {
-        //? if >=1.21.1 {
-        /*EditObjectMessage.sendToServer(object);*/
-        //?} else {
-        new EditObjectMessage(object).sendToServer();
-        //?}
+        EditObjectMessage.sendToServer(object);
     }
 
     private static void apply(QuestScreen screen, QuestObjectBase object, EntityVisSettings target, EntityVisSettings edit, boolean accepted) {
@@ -131,8 +115,8 @@ public final class EntityIconScreen {
         return -1;
     }
 
-    public static void addPicker(ConfigGroup config, EntityVisSettings s) {
-        ResourceLocation def = EntityVisSettings.DEFAULT_ENTITY;
+    public static void addPicker(EditableConfigGroup config, EntityVisSettings s) {
+        Identifier def = EntityVisSettings.DEFAULT_ENTITY;
         config.addEnum("entity", s.entityId, v -> s.entityId = v,
                         NameMap.of(def, new ArrayList<>(BuiltInRegistries.ENTITY_TYPE.keySet()))
                                 .nameKey(v -> "entity." + v.getNamespace() + "." + v.getPath())
@@ -141,7 +125,7 @@ public final class EntityIconScreen {
                 .setNameKey(KEY + "entity");
     }
 
-    public static void fill(ConfigGroup config, EntityVisSettings s, ResourceLocation variantsFor, boolean progress, boolean tagTarget) {
+    public static void fill(EditableConfigGroup config, EntityVisSettings s, Identifier variantsFor, boolean progress, boolean tagTarget) {
         EntityVariants.addNbtControls(config, variantsFor, s.nbt, v -> s.nbt = v);
         config.addString("name_tag", s.nameTag, v -> s.nameTag = v == null ? "" : v, "").setNameKey(KEY + "name_tag");
         if (EntityType.getKey(EntityType.PLAYER).equals(variantsFor)) {
@@ -174,16 +158,16 @@ public final class EntityIconScreen {
         }
     }
 
-    private static void addQuestIconToggle(ConfigGroup config, EntityVisSettings s) {
+    private static void addQuestIconToggle(EditableConfigGroup config, EntityVisSettings s) {
         config.addBool("use_as_quest_icon", s.useAsQuestIcon, v -> s.useAsQuestIcon = v, false)
                 .setNameKey(KEY + "use_as_quest_icon");
     }
 
-    private static void number(ConfigGroup config, String key, float value, Consumer<Float> set, double def, double min, double max) {
+    private static void number(EditableConfigGroup config, String key, float value, Consumer<Float> set, double def, double min, double max) {
         config.addDouble(key, value, v -> set.accept(v.floatValue()), def, min, max).setNameKey(KEY + key);
     }
 
-    private static void mode(ConfigGroup config, String key, OverrideMode value, Consumer<OverrideMode> set) {
+    private static void mode(EditableConfigGroup config, String key, OverrideMode value, Consumer<OverrideMode> set) {
         config.addEnum(key, value, set, NameMap.of(OverrideMode.USE_GLOBAL, OverrideMode.values())
                         .nameKey(v -> KEY + key + "." + v.name().toLowerCase())
                         .create(), OverrideMode.USE_GLOBAL)

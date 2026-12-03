@@ -1,32 +1,31 @@
 package com.sxilverr.ftbquestsentityvis.client;
 
+import dev.ftb.mods.ftblibrary.client.icon.IconHelper;
+import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
 import dev.ftb.mods.ftblibrary.icon.CombinedIcon;
 import dev.ftb.mods.ftblibrary.icon.Icon;
-import dev.ftb.mods.ftblibrary.icon.IconAnimation;
+import dev.ftb.mods.ftblibrary.icon.AnimatedIcon;
 import net.minecraft.client.gui.GuiGraphics;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
-@Environment(EnvType.CLIENT)
-public class QuestSizeWrappedIcon extends Icon {
+public class QuestSizeWrappedIcon extends Icon<QuestSizeWrappedIcon> {
     private static Float override;
 
-    private final Icon delegate;
+    private final Icon<?> delegate;
     private final float questSize;
 
-    public QuestSizeWrappedIcon(Icon delegate, float questSize) {
+    public QuestSizeWrappedIcon(Icon<?> delegate, float questSize) {
         this.delegate = delegate;
         this.questSize = questSize;
     }
 
-    public static Icon wrapIfNeeded(Icon icon, float questSize) {
+    public static Icon<?> wrapIfNeeded(Icon<?> icon, float questSize) {
         return icon != null && containsEntity(icon) ? new QuestSizeWrappedIcon(icon, questSize) : icon;
     }
 
-    public static boolean containsEntity(Icon icon) {
+    public static boolean containsEntity(Icon<?> icon) {
         return icon instanceof EntityIcon || icon instanceof CyclingEntityIcon
                 || icon instanceof QuestSizeWrappedIcon wrapped && containsEntity(wrapped.delegate)
-                || icon instanceof IconAnimation animation && animation.list.stream().anyMatch(QuestSizeWrappedIcon::containsEntity)
+                || icon instanceof AnimatedIcon animation && animation.getList().stream().anyMatch(QuestSizeWrappedIcon::containsEntity)
                 || icon instanceof CombinedIcon combined && combined.list.stream().anyMatch(QuestSizeWrappedIcon::containsEntity);
     }
 
@@ -35,10 +34,14 @@ public class QuestSizeWrappedIcon extends Icon {
     }
 
     @Override
-    public void draw(GuiGraphics graphics, int x, int y, int w, int h) {
+    public IconRenderer<QuestSizeWrappedIcon> getRenderer() {
+        return QuestSizeWrappedIcon::draw;
+    }
+
+    private void draw(GuiGraphics graphics, int x, int y, int w, int h) {
         override = questSize;
         try {
-            delegate.draw(graphics, x, y, w, h);
+            IconHelper.renderIcon(delegate, graphics, x, y, w, h);
         } finally {
             override = null;
         }

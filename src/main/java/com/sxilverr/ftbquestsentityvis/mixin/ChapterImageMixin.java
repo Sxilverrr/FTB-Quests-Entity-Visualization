@@ -22,40 +22,24 @@ public abstract class ChapterImageMixin implements IEntityVis {
     }
 
     @Inject(method = "writeData", at = @At("TAIL"), remap = false)
-    //? if >=1.21.1 {
-    /*private void ftbquestsentityvis$writeData(CompoundTag nbt, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {*/
-    //?} else {
-    private void ftbquestsentityvis$writeData(CompoundTag nbt, CallbackInfoReturnable<CompoundTag> cir) {
-    //?}
+    private void ftbquestsentityvis$writeData(CompoundTag nbt, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {
         if (ftbquestsentityvis$vis.enabled) {
             ftbquestsentityvis$vis.write(nbt, EntityVisSettings.PREFIX);
         }
     }
 
     @Inject(method = "readData", at = @At("TAIL"), remap = false)
-    //? if >=1.21.1 {
-    /*private void ftbquestsentityvis$readData(CompoundTag nbt, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {*/
-    //?} else {
-    private void ftbquestsentityvis$readData(CompoundTag nbt, CallbackInfo ci) {
-    //?}
+    private void ftbquestsentityvis$readData(CompoundTag nbt, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {
         ftbquestsentityvis$vis.read(nbt, EntityVisSettings.PREFIX);
     }
 
     @Inject(method = "writeNetData", at = @At("TAIL"), remap = false)
-    //? if >=1.21.1 {
-    /*private void ftbquestsentityvis$writeNetData(net.minecraft.network.RegistryFriendlyByteBuf buf, CallbackInfo ci) {*/
-    //?} else {
-    private void ftbquestsentityvis$writeNetData(FriendlyByteBuf buf, CallbackInfo ci) {
-    //?}
+    private void ftbquestsentityvis$writeNetData(net.minecraft.network.RegistryFriendlyByteBuf buf, CallbackInfo ci) {
         ftbquestsentityvis$vis.write(buf);
     }
 
     @Inject(method = "readNetData", at = @At("TAIL"), remap = false)
-    //? if >=1.21.1 {
-    /*private void ftbquestsentityvis$readNetData(net.minecraft.network.RegistryFriendlyByteBuf buf, CallbackInfo ci) {*/
-    //?} else {
-    private void ftbquestsentityvis$readNetData(FriendlyByteBuf buf, CallbackInfo ci) {
-    //?}
+    private void ftbquestsentityvis$readNetData(net.minecraft.network.RegistryFriendlyByteBuf buf, CallbackInfo ci) {
         ftbquestsentityvis$vis.read(buf);
     }
 }

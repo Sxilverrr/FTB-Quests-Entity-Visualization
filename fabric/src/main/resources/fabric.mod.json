@@ -26,17 +26,15 @@
     "ftbquestsentityvis.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.16",
+    "fabricloader": ">=0.18.4",
     "minecraft": "${minecraft}",
-    "java": ">=17",
+    "java": ">=21",
     "architectury": "*",
     "ftblibrary": "*",
     "ftbquests": "${ftb_quests_dep}",
     "cloth-config2": "*"
   },
   "suggests": {
-    "modmenu": "*",
-    "questsadditions": "*",
-    "fancytoasts": "*"
+    "modmenu": "*"
   }
 }

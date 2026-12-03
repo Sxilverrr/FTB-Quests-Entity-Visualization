@@ -1,17 +1,19 @@
 package com.sxilverr.ftbquestsentityvis.client;
 
 import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.minecraft.MinecraftProfileTexture;
+import com.mojang.authlib.yggdrasil.ProfileResult;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.sxilverr.ftbquestsentityvis.FTBQuestsEntityVisualization;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.resources.DefaultPlayerSkin;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.entity.SkullBlockEntity;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraft.core.ClientAsset;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.Services;
+import net.minecraft.server.players.NameAndId;
+import net.minecraft.util.Util;
+import net.minecraft.world.entity.player.PlayerModelType;
+import net.minecraft.world.entity.player.PlayerSkin;
 
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -24,10 +26,9 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Environment(EnvType.CLIENT)
 public final class PlayerSkins {
     private static final long[] RETRY_DELAYS_MS = {2_000L, 2_000L, 10_000L, 10_000L, 30_000L};
-    private static final Map<String, Optional<ResourceLocation>> FILES = new HashMap<>();
+    private static final Map<String, Optional<Identifier>> FILES = new HashMap<>();
     private static final Map<String, GameProfile> PROFILES = new ConcurrentHashMap<>();
     private static final Map<String, Long> NEXT_LOOKUP = new ConcurrentHashMap<>();
     private static final Map<String, Integer> FAILURES = new ConcurrentHashMap<>();
@@ -54,58 +55,28 @@ public final class PlayerSkins {
         return FAILURES.getOrDefault(skin.toLowerCase(Locale.ROOT), 0);
     }
 
-    //? if >=1.21.1 {
-    /*public static net.minecraft.client.resources.PlayerSkin skin(String skin, boolean slim) {
-        net.minecraft.client.resources.PlayerSkin.Model model = slim ? net.minecraft.client.resources.PlayerSkin.Model.SLIM : net.minecraft.client.resources.PlayerSkin.Model.WIDE;
-        if (isFile(skin)) {
-            return new net.minecraft.client.resources.PlayerSkin(file(skin).orElse(DefaultPlayerSkin.getDefaultTexture()), null, null, null, model, true);
+    public static PlayerSkin skin(String skin, boolean slim) {
+        GameProfile profile = isFile(skin) ? null : profile(skin);
+        if (profile != null) {
+            return Minecraft.getInstance().getSkinManager().createLookup(profile, false).get();
         }
-        GameProfile profile = profile(skin);
-        return profile != null ? Minecraft.getInstance().getSkinManager().getInsecureSkin(profile)
-                : new net.minecraft.client.resources.PlayerSkin(DefaultPlayerSkin.getDefaultTexture(), null, null, null, model, true);
+        Identifier texture = isFile(skin) ? file(skin).orElse(DefaultPlayerSkin.getDefaultTexture()) : DefaultPlayerSkin.getDefaultTexture();
+        return PlayerSkin.insecure(new ClientAsset.ResourceTexture(texture, texture), null, null, slim ? PlayerModelType.SLIM : PlayerModelType.WIDE);
     }
 
     private static void lookup(String key, String name) {
-        UUID id = uuid(name);
-        (id != null
-                ? CompletableFuture.supplyAsync(() -> fetch(id), Util.backgroundExecutor())
-                : SkullBlockEntity.fetchGameProfile(name).thenApplyAsync(found -> found.map(p -> textured(p) ? p : fetch(p.getId())).orElse(null), Util.backgroundExecutor())
-        ).whenComplete((profile, error) -> store(key, profile));
+        CompletableFuture.supplyAsync(() -> fetch(name), Util.backgroundExecutor()).whenComplete((profile, error) -> store(key, profile));
     }
 
-    private static GameProfile fetch(UUID id) {
-        com.mojang.authlib.yggdrasil.ProfileResult result = Minecraft.getInstance().getMinecraftSessionService().fetchProfile(id, true);
-        return result == null ? null : result.profile();
-    }*/
-    //?} else {
-    public static ResourceLocation texture(String skin) {
-        if (isFile(skin)) {
-            return file(skin).orElse(DefaultPlayerSkin.getDefaultSkin());
-        }
-        GameProfile profile = profile(skin);
-        return profile != null ? Minecraft.getInstance().getSkinManager().getInsecureSkinLocation(profile) : DefaultPlayerSkin.getDefaultSkin();
-    }
-
-    public static boolean slim(String skin, boolean slim) {
-        if (isFile(skin)) {
-            return slim;
-        }
-        GameProfile profile = profile(skin);
-        MinecraftProfileTexture texture = profile == null ? null
-                : Minecraft.getInstance().getSkinManager().getInsecureSkinInformation(profile).get(MinecraftProfileTexture.Type.SKIN);
-        return texture != null && "slim".equals(texture.getMetadata("model"));
-    }
-
-    private static void lookup(String key, String name) {
+    private static GameProfile fetch(String name) {
+        Services services = Minecraft.getInstance().services();
         UUID id = uuid(name);
         if (id == null) {
-            SkullBlockEntity.updateGameprofile(new GameProfile(null, name), profile -> store(key, profile));
-            return;
+            id = services.nameToIdCache().get(name).map(NameAndId::id).orElse(null);
         }
-        CompletableFuture.supplyAsync(() -> Minecraft.getInstance().getMinecraftSessionService().fillProfileProperties(new GameProfile(id, null), true), Util.backgroundExecutor())
-                .whenComplete((profile, error) -> store(key, profile));
+        ProfileResult result = id == null ? null : services.sessionService().fetchProfile(id, true);
+        return result == null ? null : result.profile();
     }
-    //?}
 
     private static UUID uuid(String value) {
         String hex = value.replace("-", "");
@@ -136,18 +107,18 @@ public final class PlayerSkins {
     }
 
     private static boolean textured(GameProfile profile) {
-        return profile.getProperties().containsKey("textures");
+        return profile.properties().containsKey("textures");
     }
 
     private static boolean isFile(String skin) {
         return skin.toLowerCase(Locale.ROOT).endsWith(".png");
     }
 
-    private static Optional<ResourceLocation> file(String name) {
+    private static Optional<Identifier> file(String name) {
         return FILES.computeIfAbsent(name, PlayerSkins::load);
     }
 
-    private static Optional<ResourceLocation> load(String name) {
+    private static Optional<Identifier> load(String name) {
         Path dir = Minecraft.getInstance().gameDirectory.toPath().toAbsolutePath().normalize()
                 .resolve("config").resolve(FTBQuestsEntityVisualization.MODID).resolve("skins");
         Path file = dir.resolve(name).normalize();
@@ -157,9 +128,9 @@ public final class PlayerSkins {
         try {
             Files.createDirectories(dir);
             try (InputStream in = Files.newInputStream(file)) {
-                ResourceLocation id = ResourceLocation.tryParse(FTBQuestsEntityVisualization.MODID + ":skins/"
+                Identifier id = Identifier.tryParse(FTBQuestsEntityVisualization.MODID + ":skins/"
                         + name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_"));
-                Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(NativeImage.read(in)));
+                Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(id::toString, NativeImage.read(in)));
                 return Optional.of(id);
             }
         } catch (Exception e) {

@@ -27,8 +27,6 @@ public final class FabricClientConfig implements ConfigData {
     @ConfigEntry.Gui.Tooltip
     public double tagCycleSeconds = 2.0;
 
-    public boolean toastEntityIcons = true;
-
     public static void init() {
         AutoConfig.register(FabricClientConfig.class, GsonConfigSerializer::new);
         ConfigHolder<FabricClientConfig> holder = AutoConfig.getConfigHolder(FabricClientConfig.class);
@@ -52,6 +50,5 @@ public final class FabricClientConfig implements ConfigData {
         Config.walkAnimation = config.walkAnimation;
         Config.tagCycle = config.tagCycle;
         Config.tagCycleSeconds = config.tagCycleSeconds;
-        Config.toastEntityIcons = config.toastEntityIcons;
     }
 }

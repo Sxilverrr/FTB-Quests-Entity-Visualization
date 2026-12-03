@@ -1,27 +1,24 @@
 package com.sxilverr.ftbquestsentityvis.client;
 
 import com.sxilverr.ftbquestsentityvis.client.EntityVariants.Variant;
-import dev.ftb.mods.ftblibrary.config.ConfigCallback;
-import dev.ftb.mods.ftblibrary.config.EnumConfig;
-import dev.ftb.mods.ftblibrary.config.NameMap;
-import dev.ftb.mods.ftblibrary.ui.Panel;
-import dev.ftb.mods.ftblibrary.ui.SimpleTextButton;
-import dev.ftb.mods.ftblibrary.ui.Widget;
-import dev.ftb.mods.ftblibrary.ui.input.MouseButton;
-import dev.ftb.mods.ftblibrary.ui.misc.ButtonListBaseScreen;
+import dev.ftb.mods.ftblibrary.client.config.ConfigCallback;
+import dev.ftb.mods.ftblibrary.client.config.editable.EditableEnum;
+import dev.ftb.mods.ftblibrary.util.NameMap;
+import dev.ftb.mods.ftblibrary.client.gui.widget.Panel;
+import dev.ftb.mods.ftblibrary.client.gui.widget.SimpleTextButton;
+import dev.ftb.mods.ftblibrary.client.gui.widget.Widget;
+import dev.ftb.mods.ftblibrary.client.gui.input.MouseButton;
+import dev.ftb.mods.ftblibrary.client.gui.screens.AbstractButtonListScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraft.resources.Identifier;
 
 import java.util.List;
 
-@Environment(EnvType.CLIENT)
-public class VariantConfig extends EnumConfig<Variant> {
-    private final ResourceLocation entityId;
+public class VariantConfig extends EditableEnum<Variant> {
+    private final Identifier entityId;
     private final List<Variant> options;
 
-    public VariantConfig(ResourceLocation entityId, List<Variant> options, NameMap<Variant> nameMap) {
+    public VariantConfig(Identifier entityId, List<Variant> options, NameMap<Variant> nameMap) {
         super(nameMap);
         this.entityId = entityId;
         this.options = options;
@@ -32,10 +29,24 @@ public class VariantConfig extends EnumConfig<Variant> {
         if (!getCanEdit()) {
             return;
         }
-        new ButtonListBaseScreen() {
+        new AbstractButtonListScreen() {
             {
                 setTitle(Component.translatable("ftbquestsentityvis.config.variant"));
                 setHasSearchBox(true);
+                showBottomPanel(false);
+                showCloseButton(true);
+            }
+
+            @Override
+            protected void doCancel() {
+                widget.getParent().run();
+                callback.save(false);
+            }
+
+            @Override
+            protected void doAccept() {
+                widget.getParent().run();
+                callback.save(true);
             }
 
             @Override
@@ -45,8 +56,8 @@ public class VariantConfig extends EnumConfig<Variant> {
                         @Override
                         public void onClicked(MouseButton button) {
                             playClickSound();
-                            VariantConfig.this.setCurrentValue(variant);
-                            callback.save(true);
+                            updateValue(variant);
+                            doAccept();
                         }
                     });
                 }

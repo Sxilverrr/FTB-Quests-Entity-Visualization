@@ -3,18 +3,15 @@ package com.sxilverr.ftbquestsentityvis.client;
 import com.sxilverr.ftbquestsentityvis.EntityVisSettings;
 import com.sxilverr.ftbquestsentityvis.duck.OverrideMode;
 import com.sxilverr.ftbquestsentityvis.duck.SilhouetteMode;
-import dev.ftb.mods.ftblibrary.config.ConfigGroup;
+import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
 import dev.ftb.mods.ftblibrary.icon.Icon;
-import dev.ftb.mods.ftblibrary.util.client.ImageComponent;
-import net.minecraft.resources.ResourceLocation;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import dev.ftb.mods.ftblibrary.client.util.ImageComponent;
+import net.minecraft.resources.Identifier;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Map;
 
-@Environment(EnvType.CLIENT)
 public class EntityComponent extends ImageComponent {
     public final EntityVisSettings vis = new EntityVisSettings();
 
@@ -28,7 +25,7 @@ public class EntityComponent extends ImageComponent {
     public static EntityComponent fromProperties(Map<String, String> map) {
         EntityComponent c = new EntityComponent();
         EntityVisSettings s = c.vis;
-        ResourceLocation id = ResourceLocation.tryParse(map.get("entity"));
+        Identifier id = Identifier.tryParse(map.get("entity"));
         if (id != null) {
             s.entityId = id;
         }
@@ -52,7 +49,7 @@ public class EntityComponent extends ImageComponent {
         return c;
     }
 
-    public void fillConfig(ConfigGroup config) {
+    public void fillConfig(EditableConfigGroup config) {
         EntityIconScreen.addPicker(config, vis);
         EntityIconScreen.fill(config, vis, vis.entityId, false, false);
         config.addInt("width", getCompWidth(), v -> setCompWidth(v), 100, 1, 1000)
@@ -100,67 +97,35 @@ public class EntityComponent extends ImageComponent {
     }
 
     private void setCompWidth(int v) {
-        //? if >=1.21.1 {
-        /*setWidth(v);*/
-        //?} else {
-        width = v;
-        //?}
+        setWidth(v);
     }
 
     private int getCompWidth() {
-        //? if >=1.21.1 {
-        /*return getWidth();*/
-        //?} else {
-        return width;
-        //?}
+        return getWidth();
     }
 
     private void setCompHeight(int v) {
-        //? if >=1.21.1 {
-        /*setHeight(v);*/
-        //?} else {
-        height = v;
-        //?}
+        setHeight(v);
     }
 
     private int getCompHeight() {
-        //? if >=1.21.1 {
-        /*return getHeight();*/
-        //?} else {
-        return height;
-        //?}
+        return getHeight();
     }
 
     private void setCompAlign(ImageAlign v) {
-        //? if >=1.21.1 {
-        /*setAlign(v);*/
-        //?} else {
-        align = v;
-        //?}
+        setAlign(v);
     }
 
     private ImageAlign getCompAlign() {
-        //? if >=1.21.1 {
-        /*return getAlign();*/
-        //?} else {
-        return align;
-        //?}
+        return getAlign();
     }
 
-    private void setCompImage(Icon v) {
-        //? if >=1.21.1 {
-        /*setImage(v);*/
-        //?} else {
-        image = v;
-        //?}
+    private void setCompImage(Icon<?> v) {
+        setImage(v);
     }
 
     private static ImageAlign alignByName(String s) {
-        //? if >=1.21.1 {
-        /*return ImageAlign.byName(s);*/
-        //?} else {
-        return ImageAlign.fromString(s);
-        //?}
+        return ImageAlign.byName(s);
     }
 
     private String alignName() {

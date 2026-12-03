@@ -74,7 +74,5 @@
   "text.autoconfig.ftbquestsentityvis.option.tagCycle": "Cycle Through Entity Tags",
   "text.autoconfig.ftbquestsentityvis.option.tagCycle.@Tooltip": "Kill and observation tasks that target an entity type tag cycle through every entity in that tag.",
   "text.autoconfig.ftbquestsentityvis.option.tagCycleSeconds": "Cycle Seconds",
-  "text.autoconfig.ftbquestsentityvis.option.tagCycleSeconds.@Tooltip": "Seconds each entity of a tag, or each NBT variant, is shown before cycling.",
-  "text.autoconfig.ftbquestsentityvis.option.toastEntityIcons": "Entity Icons In Fancy Toasts",
-  "text.autoconfig.ftbquestsentityvis.option.toastEntityIcons.@Tooltip": "Render the entity inside Fancy Toasts quest notifications instead of the quest book fallback."
+  "text.autoconfig.ftbquestsentityvis.option.tagCycleSeconds.@Tooltip": "Seconds each entity of a tag, or each NBT variant, is shown before cycling."
 }

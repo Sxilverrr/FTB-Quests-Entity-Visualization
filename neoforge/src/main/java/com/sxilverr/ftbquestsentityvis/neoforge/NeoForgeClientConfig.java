@@ -14,7 +14,6 @@ public final class NeoForgeClientConfig {
     private static final ModConfigSpec.BooleanValue WALK_ANIMATION;
     private static final ModConfigSpec.BooleanValue TAG_CYCLE;
     private static final ModConfigSpec.DoubleValue TAG_CYCLE_SECONDS;
-    private static final ModConfigSpec.BooleanValue TOAST_ENTITY_ICONS;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -26,7 +25,6 @@ public final class NeoForgeClientConfig {
         WALK_ANIMATION = builder.comment("Should mobs play walk animation?").define("walkAnimation", false);
         TAG_CYCLE = builder.comment("Cycle through every entity of an entity type tag?").define("tagCycle", true);
         TAG_CYCLE_SECONDS = builder.comment("Seconds each entity of a tag, or each NBT variant, is shown before cycling.").defineInRange("tagCycleSeconds", 2.0, 0.1, 60.0);
-        TOAST_ENTITY_ICONS = builder.comment("Render entity icons inside Fancy Toasts quest notifications?").define("toastEntityIcons", true);
         SPEC = builder.build();
     }
 
@@ -42,6 +40,5 @@ public final class NeoForgeClientConfig {
         Config.walkAnimation = WALK_ANIMATION.get();
         Config.tagCycle = TAG_CYCLE.get();
         Config.tagCycleSeconds = TAG_CYCLE_SECONDS.get();
-        Config.toastEntityIcons = TOAST_ENTITY_ICONS.get();
     }
 }
