@@ -53,7 +53,7 @@ public abstract class ViewQuestPanelMixin {
         return menu;
     }
 
-    @Inject(method = "editImage", at = @At("HEAD"), cancellable = true, remap = false)
+    @Inject(method = "editImage", at = @At("HEAD"), cancellable = true, remap = false, require = 0)
     private void ftbquestsentityvis$interceptEntityEdit(int line, ImageComponent component, CallbackInfo ci) {
         if (component instanceof EntityComponent entity) {
             ftbquestsentityvis$openEntityEditor(line, entity);

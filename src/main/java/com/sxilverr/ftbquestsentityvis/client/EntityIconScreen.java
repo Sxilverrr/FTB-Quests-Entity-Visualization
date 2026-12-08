@@ -93,9 +93,13 @@ public final class EntityIconScreen {
     }
 
     public static void open(String titleKey, ConfigCallback callback, Consumer<ConfigGroup> filler) {
+        new EditConfigScreen(group(titleKey, callback, filler)).openGui();
+    }
+
+    public static ConfigGroup group(String titleKey, ConfigCallback callback, Consumer<ConfigGroup> filler) {
         ConfigGroup group = new ConfigGroup(FTBQuestsEntityVisualization.MODID, callback).setNameKey(titleKey);
         filler.accept(group);
-        new EditConfigScreen(group).openGui();
+        return group;
     }
 
     public static void send(QuestObjectBase object) {

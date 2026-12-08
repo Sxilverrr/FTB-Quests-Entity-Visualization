@@ -23,6 +23,7 @@
     "QuestObjectBaseClientMixin",
     "QuestPanelMixin",
     "QuestScreenAccessor",
+    "TextUtilsMixin",
     "ViewQuestPanelMixin"
   ],
   "injectors": {
