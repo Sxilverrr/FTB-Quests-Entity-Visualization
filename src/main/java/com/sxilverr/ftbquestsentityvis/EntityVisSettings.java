@@ -2,7 +2,8 @@ package com.sxilverr.ftbquestsentityvis;
 
 import com.sxilverr.ftbquestsentityvis.duck.OverrideMode;
 import com.sxilverr.ftbquestsentityvis.duck.SilhouetteMode;
-import net.minecraft.nbt.CompoundTag;
+import de.marhali.json5.Json5Object;
+import dev.ftb.mods.ftblibrary.json5.Json5Util;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 
@@ -57,55 +58,53 @@ public final class EntityVisSettings {
         nameTag = o.nameTag;
     }
 
-    public CompoundTag write(CompoundTag tag, String p) {
-        tag.putBoolean(p + "enabled", enabled);
+    public Json5Object write(Json5Object json, String p) {
+        json.addProperty(p + "enabled", enabled);
         if (entityId != null) {
-            tag.putString(p + "entity", entityId.toString());
+            json.addProperty(p + "entity", entityId.toString());
         }
-        tag.putFloat(p + "size", size);
-        tag.putFloat(p + "offset_x", offsetX);
-        tag.putFloat(p + "offset_y", offsetY);
-        tag.putFloat(p + "rotation", rotation);
-        tag.putString(p + "spin_mode", spinMode.name());
-        tag.putString(p + "idle_mode", idleMode.name());
-        tag.putString(p + "walk_mode", walkMode.name());
-        tag.putString(p + "silhouette_mode", silhouetteMode.name());
-        tag.putBoolean(p + "use_as_quest_icon", useAsQuestIcon);
+        json.addProperty(p + "size", size);
+        json.addProperty(p + "offset_x", offsetX);
+        json.addProperty(p + "offset_y", offsetY);
+        json.addProperty(p + "rotation", rotation);
+        json.addProperty(p + "spin_mode", spinMode.name());
+        json.addProperty(p + "idle_mode", idleMode.name());
+        json.addProperty(p + "walk_mode", walkMode.name());
+        json.addProperty(p + "silhouette_mode", silhouetteMode.name());
+        json.addProperty(p + "use_as_quest_icon", useAsQuestIcon);
         if (!nbt.isEmpty()) {
-            tag.putString(p + "nbt", nbt);
+            json.addProperty(p + "nbt", nbt);
         }
-        tag.putString(p + "tag_cycle_mode", tagCycleMode.name());
-        tag.putFloat(p + "cycle_seconds", cycleSeconds);
+        json.addProperty(p + "tag_cycle_mode", tagCycleMode.name());
+        json.addProperty(p + "cycle_seconds", cycleSeconds);
         if (!skin.isEmpty()) {
-            tag.putString(p + "skin", skin);
+            json.addProperty(p + "skin", skin);
         }
-        tag.putBoolean(p + "slim_arms", slimArms);
+        json.addProperty(p + "slim_arms", slimArms);
         if (!nameTag.isEmpty()) {
-            tag.putString(p + "name_tag", nameTag);
+            json.addProperty(p + "name_tag", nameTag);
         }
-        return tag;
+        return json;
     }
 
-    public void read(CompoundTag tag, String p) {
-        enabled = tag.getBooleanOr(p + "enabled", false);
-        entityId = tag.contains(p + "entity") ? Identifier.tryParse(tag.getStringOr(p + "entity", "")) : null;
-        size = tag.getFloatOr(p + "size", 1.0F);
-        offsetX = tag.getFloatOr(p + "offset_x", 0.0F);
-        offsetY = tag.getFloatOr(p + "offset_y", 0.0F);
-        rotation = tag.getFloatOr(p + "rotation", 0.0F);
-        spinMode = enumOr(OverrideMode.USE_GLOBAL, tag.getStringOr(p + "spin_mode", ""));
-        idleMode = enumOr(OverrideMode.USE_GLOBAL, tag.getStringOr(p + "idle_mode", ""));
-        walkMode = enumOr(OverrideMode.USE_GLOBAL, tag.getStringOr(p + "walk_mode", ""));
-        silhouetteMode = tag.contains(p + "silhouette_mode")
-                ? enumOr(SilhouetteMode.NONE, tag.getStringOr(p + "silhouette_mode", ""))
-                : tag.getBooleanOr(p + "silhouette", false) ? SilhouetteMode.ALWAYS : SilhouetteMode.NONE;
-        useAsQuestIcon = tag.getBooleanOr(p + "use_as_quest_icon", false);
-        nbt = tag.getStringOr(p + "nbt", "");
-        tagCycleMode = enumOr(OverrideMode.USE_GLOBAL, tag.getStringOr(p + "tag_cycle_mode", ""));
-        cycleSeconds = tag.getFloatOr(tag.contains(p + "cycle_seconds") ? p + "cycle_seconds" : p + "tag_cycle_seconds", 0.0F);
-        skin = tag.getStringOr(p + "skin", "");
-        slimArms = tag.getBooleanOr(p + "slim_arms", false);
-        nameTag = tag.getStringOr(p + "name_tag", "");
+    public void read(Json5Object json, String p) {
+        enabled = Json5Util.getBoolean(json, p + "enabled").orElse(false);
+        entityId = Json5Util.getString(json, p + "entity").map(Identifier::tryParse).orElse(null);
+        size = Json5Util.getFloat(json, p + "size").orElse(1.0F);
+        offsetX = Json5Util.getFloat(json, p + "offset_x").orElse(0.0F);
+        offsetY = Json5Util.getFloat(json, p + "offset_y").orElse(0.0F);
+        rotation = Json5Util.getFloat(json, p + "rotation").orElse(0.0F);
+        spinMode = enumOr(OverrideMode.USE_GLOBAL, Json5Util.getString(json, p + "spin_mode").orElse(""));
+        idleMode = enumOr(OverrideMode.USE_GLOBAL, Json5Util.getString(json, p + "idle_mode").orElse(""));
+        walkMode = enumOr(OverrideMode.USE_GLOBAL, Json5Util.getString(json, p + "walk_mode").orElse(""));
+        silhouetteMode = enumOr(SilhouetteMode.NONE, Json5Util.getString(json, p + "silhouette_mode").orElse(""));
+        useAsQuestIcon = Json5Util.getBoolean(json, p + "use_as_quest_icon").orElse(false);
+        nbt = Json5Util.getString(json, p + "nbt").orElse("");
+        tagCycleMode = enumOr(OverrideMode.USE_GLOBAL, Json5Util.getString(json, p + "tag_cycle_mode").orElse(""));
+        cycleSeconds = Json5Util.getFloat(json, p + "cycle_seconds").orElse(0.0F);
+        skin = Json5Util.getString(json, p + "skin").orElse("");
+        slimArms = Json5Util.getBoolean(json, p + "slim_arms").orElse(false);
+        nameTag = Json5Util.getString(json, p + "name_tag").orElse("");
     }
 
     public void write(FriendlyByteBuf buf) {

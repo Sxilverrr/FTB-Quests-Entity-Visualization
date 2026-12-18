@@ -1,7 +1,7 @@
 @file:Suppress("UnstableApiUsage")
 
 plugins {
-    id("dev.architectury.loom")
+    id("dev.architectury.loom-no-remap")
     id("architectury-plugin")
     id("com.gradleup.shadow")
 }
@@ -38,32 +38,28 @@ configurations {
 }
 
 repositories {
-    maven("https://maven.fabricmc.net/")
-    maven("https://maven.architectury.dev")
     maven("https://maven.ftb.dev/releases")
     maven("https://maven.shedaniel.me/")
-    maven("https://api.modrinth.com/maven")
+    maven("https://api.modrinth.com/maven") { content { includeGroup("maven.modrinth") } }
 }
 
 dependencies {
     minecraft("com.mojang:minecraft:$minecraft")
-    mappings(loom.officialMojangMappings())
-    modImplementation("net.fabricmc:fabric-loader:${common.mod.dep("fabric_loader")}")
-    modImplementation("net.fabricmc.fabric-api:fabric-api:${common.mod.dep("fabric_api")}")
+    implementation("net.fabricmc:fabric-loader:${common.mod.dep("fabric_loader")}")
+    implementation("net.fabricmc.fabric-api:fabric-api:${common.mod.dep("fabric_api")}")
 
-    modImplementation("dev.architectury:architectury-fabric:${common.mod.dep("architectury")}") { isTransitive = false }
-    modImplementation("dev.ftb.mods:ftb-library-fabric:${common.mod.dep("ftb_library")}") { isTransitive = false }
-    modImplementation("dev.ftb.mods:ftb-quests-fabric:${common.mod.dep("ftb_quests")}") { isTransitive = false }
-    modLocalRuntime("dev.ftb.mods:ftb-teams-fabric:${common.mod.dep("ftb_teams")}") { isTransitive = false }
-    modLocalRuntime("teamreborn:energy:4.1.0") { isTransitive = false }
+    implementation("dev.ftb.mods:ftb-library-fabric:${common.mod.dep("ftb_library")}") { isTransitive = false }
+    implementation("dev.ftb.mods:ftb-quests-fabric:${common.mod.dep("ftb_quests")}") { isTransitive = false }
+    localRuntime("dev.ftb.mods:ftb-teams-fabric:${common.mod.dep("ftb_teams")}") { isTransitive = false }
+    localRuntime("teamreborn:energy:5.0.0") { isTransitive = false }
     localRuntime("de.marhali:json5-java:3.0.0")
 
-    modImplementation("me.shedaniel.cloth:cloth-config-fabric:${common.mod.dep("cloth_config")}") {
+    implementation("me.shedaniel.cloth:cloth-config-fabric:${common.mod.dep("cloth_config")}") {
         exclude(group = "net.fabricmc.fabric-api")
     }
-    modImplementation("maven.modrinth:modmenu:${common.mod.dep("mod_menu")}") { isTransitive = false }
+    implementation("maven.modrinth:modmenu:${common.mod.dep("mod_menu")}") { isTransitive = false }
 
-    commonBundle(project(common.path, "namedElements")) { isTransitive = false }
+    commonBundle(project(common.path)) { isTransitive = false }
     shadowBundle(project(common.path, "transformProductionFabric")) { isTransitive = false }
 }
 
@@ -76,23 +72,17 @@ loom {
 
 java {
     withSourcesJar()
-    targetCompatibility = JavaVersion.VERSION_21
-    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_25
+    sourceCompatibility = JavaVersion.VERSION_25
 }
 
 tasks.jar {
     archiveClassifier = "dev"
 }
 
-tasks.remapJar {
-    input = tasks.shadowJar.get().archiveFile
-    archiveClassifier = null
-    dependsOn(tasks.shadowJar)
-}
-
 tasks.shadowJar {
     configurations = listOf(shadowBundle)
-    archiveClassifier = "dev-shadow"
+    archiveClassifier = null
     exclude("architectury.common.json")
 }
 
@@ -106,6 +96,10 @@ tasks.processResources {
     )
 }
 
+tasks.assemble {
+    dependsOn(tasks.shadowJar)
+}
+
 tasks.build {
     group = "versioned"
     description = "Must run through 'chiseledBuild'"
@@ -114,7 +108,7 @@ tasks.build {
 tasks.register<Copy>("buildAndCollect") {
     group = "versioned"
     description = "Must run through 'chiseledBuild'"
-    from(tasks.remapJar.get().archiveFile, tasks.remapSourcesJar.get().archiveFile)
+    from(tasks.shadowJar.get().archiveFile, tasks.named<Jar>("sourcesJar").get().archiveFile)
     into(rootProject.layout.buildDirectory.file("libs/${mod.version}/$loader"))
     dependsOn("build")
 }

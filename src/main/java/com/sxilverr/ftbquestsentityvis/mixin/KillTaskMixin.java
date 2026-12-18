@@ -5,7 +5,7 @@ import com.sxilverr.ftbquestsentityvis.duck.IEntityVis;
 import dev.ftb.mods.ftbquests.quest.TeamData;
 import dev.ftb.mods.ftbquests.quest.task.KillTask;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
+import de.marhali.json5.Json5Object;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
@@ -41,13 +41,13 @@ public abstract class KillTaskMixin implements IEntityVis {
     }
 
     @Inject(method = "writeData", at = @At("TAIL"), remap = false)
-    private void ftbquestsentityvis$writeData(CompoundTag nbt, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {
-        ftbquestsentityvis$vis.write(nbt, EntityVisSettings.PREFIX);
+    private void ftbquestsentityvis$writeData(Json5Object json, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {
+        ftbquestsentityvis$vis.write(json, EntityVisSettings.PREFIX);
     }
 
     @Inject(method = "readData", at = @At("TAIL"), remap = false)
-    private void ftbquestsentityvis$readData(CompoundTag nbt, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {
-        ftbquestsentityvis$vis.read(nbt, EntityVisSettings.PREFIX);
+    private void ftbquestsentityvis$readData(Json5Object json, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {
+        ftbquestsentityvis$vis.read(json, EntityVisSettings.PREFIX);
     }
 
     @Inject(method = "writeNetData", at = @At("TAIL"), remap = false)

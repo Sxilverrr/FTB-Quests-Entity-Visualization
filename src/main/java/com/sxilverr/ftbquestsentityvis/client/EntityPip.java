@@ -5,16 +5,16 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.sxilverr.ftbquestsentityvis.mixin.GuiGraphicsAccessor;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
-import net.minecraft.client.gui.render.state.BlitRenderState;
-import net.minecraft.client.gui.render.state.GuiRenderState;
-import net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.gui.BlitRenderState;
+import net.minecraft.client.renderer.state.gui.GuiRenderState;
+import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
@@ -30,7 +30,7 @@ public class EntityPip extends PictureInPictureRenderer<EntityPip.State> {
         super(buffers);
     }
 
-    public static void submit(GuiGraphics graphics, EntityRenderState entity, float x, float y, float scale, float radius,
+    public static void submit(GuiGraphicsExtractor graphics, EntityRenderState entity, float x, float y, float scale, float radius,
                               float tilt, float yaw, boolean silhouette) {
         ScreenRectangle scissor = graphics.textRenderer().defaultParameters().scissor();
         int reach = Mth.ceil(radius * scale);
@@ -44,7 +44,7 @@ public class EntityPip extends PictureInPictureRenderer<EntityPip.State> {
         if (area == null || area.width() <= 0 || area.height() <= 0) {
             return;
         }
-        ((GuiGraphicsAccessor) graphics).ftbquestsentityvis$guiRenderState().submitPicturesInPictureState(new State(
+        ((GuiGraphicsAccessor) graphics).ftbquestsentityvis$guiRenderState().addPicturesInPictureState(new State(
                 entity, x - (area.left() + area.right()) / 2.0F, y - (area.top() + area.bottom()) / 2.0F, scale, tilt, yaw, silhouette,
                 area.left(), area.top(), area.right(), area.bottom(), scissor, area));
     }
@@ -79,8 +79,8 @@ public class EntityPip extends PictureInPictureRenderer<EntityPip.State> {
     protected void blitTexture(State state, GuiRenderState gui) {
         super.blitTexture(state, !state.silhouette() ? gui : new GuiRenderState() {
             @Override
-            public void submitBlitToCurrentLayer(BlitRenderState blit) {
-                gui.submitBlitToCurrentLayer(new BlitRenderState(blit.pipeline(), blit.textureSetup(), blit.pose(),
+            public void addBlitToCurrentLayer(BlitRenderState blit) {
+                gui.addBlitToCurrentLayer(new BlitRenderState(blit.pipeline(), blit.textureSetup(), blit.pose(),
                         blit.x0(), blit.y0(), blit.x1(), blit.y1(), blit.u0(), blit.u1(), blit.v0(), blit.v1(),
                         BLACK, blit.scissorArea(), blit.bounds()));
             }

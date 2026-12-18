@@ -4,7 +4,8 @@ import com.sxilverr.ftbquestsentityvis.EntityVisSettings;
 import com.sxilverr.ftbquestsentityvis.duck.IEntityIcon;
 import com.sxilverr.ftbquestsentityvis.duck.IQuestVisOptions;
 import dev.ftb.mods.ftbquests.quest.Quest;
-import net.minecraft.nbt.CompoundTag;
+import de.marhali.json5.Json5Object;
+import dev.ftb.mods.ftblibrary.json5.Json5Util;
 import net.minecraft.network.FriendlyByteBuf;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -35,17 +36,17 @@ public abstract class QuestMixin implements IEntityIcon, IQuestVisOptions {
     }
 
     @Inject(method = "writeData", at = @At("TAIL"), remap = false)
-    private void ftbquestsentityvis$writeData(CompoundTag nbt, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {
-        nbt.putFloat(ftbquestsentityvis$KEY_QUEST_SIZE, ftbquestsentityvis$questVisSize);
+    private void ftbquestsentityvis$writeData(Json5Object json, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {
+        json.addProperty(ftbquestsentityvis$KEY_QUEST_SIZE, ftbquestsentityvis$questVisSize);
         if (ftbquestsentityvis$icon.enabled || ftbquestsentityvis$icon.entityId != null) {
-            nbt.put(EntityVisSettings.ICON_KEY, ftbquestsentityvis$icon.write(new CompoundTag(), ""));
+            json.add(EntityVisSettings.ICON_KEY, ftbquestsentityvis$icon.write(new Json5Object(), ""));
         }
     }
 
     @Inject(method = "readData", at = @At("TAIL"), remap = false)
-    private void ftbquestsentityvis$readData(CompoundTag nbt, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {
-        ftbquestsentityvis$questVisSize = nbt.getFloatOr(ftbquestsentityvis$KEY_QUEST_SIZE, 1.0F);
-        ftbquestsentityvis$icon.read(nbt.getCompoundOrEmpty(EntityVisSettings.ICON_KEY), "");
+    private void ftbquestsentityvis$readData(Json5Object json, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {
+        ftbquestsentityvis$questVisSize = Json5Util.getFloat(json, ftbquestsentityvis$KEY_QUEST_SIZE).orElse(1.0F);
+        ftbquestsentityvis$icon.read(Json5Util.getJson5Object(json, EntityVisSettings.ICON_KEY).orElseGet(Json5Object::new), "");
     }
 
     @Inject(method = "writeNetData", at = @At("TAIL"), remap = false)

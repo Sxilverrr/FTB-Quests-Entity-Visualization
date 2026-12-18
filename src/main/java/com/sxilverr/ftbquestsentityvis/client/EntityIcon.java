@@ -17,10 +17,9 @@ import dev.ftb.mods.ftbquests.quest.TeamData;
 import dev.ftb.mods.ftbquests.quest.task.Task;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.RemotePlayer;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -29,6 +28,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -36,6 +36,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerSkin;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.Level;
@@ -160,7 +161,7 @@ public class EntityIcon extends Icon<EntityIcon> {
                     created.setCustomName(nameTag);
                 }
                 cachedEntities[index] = created;
-                cachedBounds[index] = ModelBounds.measure(extract(created, LightTexture.FULL_BRIGHT));
+                cachedBounds[index] = ModelBounds.measure(extract(created, LightCoordsUtil.FULL_BRIGHT));
                 return created;
             }
         } catch (Throwable ignored) {
@@ -209,9 +210,9 @@ public class EntityIcon extends Icon<EntityIcon> {
         }
     }
 
-    private void drawFallback(GuiGraphics graphics, int x, int y, int w, int h) {
-        SpawnEggItem egg = SpawnEggItem.byId(BuiltInRegistries.ENTITY_TYPE.getValue(entityId));
-        IconHelper.renderIcon(ItemIcon.ofItem(egg != null ? egg : Items.SPAWNER), graphics, x, y, w, h);
+    private void drawFallback(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
+        Item egg = SpawnEggItem.byId(BuiltInRegistries.ENTITY_TYPE.getValue(entityId)).map(holder -> holder.value()).orElse(Items.SPAWNER);
+        IconHelper.renderIcon(ItemIcon.ofItem(egg), graphics, x, y, w, h);
     }
 
     private static EntityRenderState extract(Entity entity, int light) {
@@ -262,7 +263,7 @@ public class EntityIcon extends Icon<EntityIcon> {
         return EntityIcon::draw;
     }
 
-    public void draw(GuiGraphics graphics, int x, int y, int w, int h) {
+    public void draw(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
         int index = cycleIndex(settings.cycleSeconds, variants.size());
         Entity entity = getEntity(index);
         if (entity == null) {
@@ -324,7 +325,7 @@ public class EntityIcon extends Icon<EntityIcon> {
         entity.setXRot(0.0F);
 
         try {
-            EntityRenderState state = extract(entity, silhouette || Config.fullBright ? LightTexture.FULL_BRIGHT : SKY_LIGHT);
+            EntityRenderState state = extract(entity, silhouette || Config.fullBright ? LightCoordsUtil.FULL_BRIGHT : SKY_LIGHT);
             Matrix3x2fStack pose = graphics.pose();
             Vector2f center = pose.transformPosition(new Vector2f(cx, cy));
             float reach = REACH_MARGIN * (float) Math.sqrt(reachY * reachY + 2.0F * reachXZ * reachXZ);
@@ -356,7 +357,7 @@ public class EntityIcon extends Icon<EntityIcon> {
         }
     }
 
-    private void drawNameTag(GuiGraphics graphics, float x, float y, float scale) {
+    private void drawNameTag(GuiGraphicsExtractor graphics, float x, float y, float scale) {
         Minecraft mc = Minecraft.getInstance();
         int width = mc.font.width(nameTag);
         int left = -width / 2;
@@ -365,11 +366,11 @@ public class EntityIcon extends Icon<EntityIcon> {
         pose.translate(x, y);
         pose.scale(scale, scale);
         graphics.fill(left - 1, -1, left + width + 1, 9, (int) (mc.options.getBackgroundOpacity(0.25F) * 255.0F) << 24);
-        graphics.drawString(mc.font, nameTag, left, 0, 0xFFFFFFFF, false);
+        graphics.text(mc.font, nameTag, left, 0, 0xFFFFFFFF, false);
         pose.popMatrix();
     }
 
-    private static void drawCaption(GuiGraphics graphics, Component text, String dots, int color, int x, int y, int w, int h) {
+    private static void drawCaption(GuiGraphicsExtractor graphics, Component text, String dots, int color, int x, int y, int w, int h) {
         Font font = Minecraft.getInstance().font;
         int dotsWidth = dots.isEmpty() ? 0 : font.width("...");
         float scale = h / (font.lineHeight * 8.0F);
@@ -382,9 +383,9 @@ public class EntityIcon extends Icon<EntityIcon> {
             FormattedCharSequence line = lines.get(i);
             boolean last = i == lines.size() - 1;
             int left = -(font.width(line) + (last ? dotsWidth : 0)) / 2;
-            graphics.drawString(font, line, left, i * font.lineHeight, color, true);
+            graphics.text(font, line, left, i * font.lineHeight, color, true);
             if (last && !dots.isEmpty()) {
-                graphics.drawString(font, dots, left + font.width(line), i * font.lineHeight, color, true);
+                graphics.text(font, dots, left + font.width(line), i * font.lineHeight, color, true);
             }
         }
         pose.popMatrix();

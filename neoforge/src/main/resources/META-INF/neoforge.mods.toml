@@ -1,5 +1,5 @@
 modLoader = "javafml"
-loaderVersion = "[4,)"
+loaderVersion = "[1,)"
 license = "MIT"
 issueTrackerURL = "https://www.curseforge.com/minecraft/mc-mods/ftb-quests-entity-visualization"
 
@@ -10,7 +10,7 @@ displayName = "${name}"
 displayURL = "https://www.curseforge.com/minecraft/mc-mods/ftb-quests-entity-visualization"
 authors = "Sxilverr"
 description = "Adds entity visualization to FTB Quests."
-logoFile = "assets/${id}/icon.png"
+iconFile = "assets/${id}/icon.png"
 
 [[mixins]]
 config = "ftbquestsentityvis.mixins.json"
@@ -18,7 +18,7 @@ config = "ftbquestsentityvis.mixins.json"
 [[dependencies.${id}]]
 modId = "neoforge"
 type = "required"
-versionRange = "[21.11,)"
+versionRange = "[26.1.2,)"
 ordering = "NONE"
 side = "BOTH"
 

@@ -28,8 +28,7 @@
   "depends": {
     "fabricloader": ">=0.18.4",
     "minecraft": "${minecraft}",
-    "java": ">=21",
-    "architectury": "*",
+    "java": ">=25",
     "ftblibrary": "*",
     "ftbquests": "${ftb_quests_dep}",
     "cloth-config2": "*"

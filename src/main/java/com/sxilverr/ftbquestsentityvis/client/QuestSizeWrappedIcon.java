@@ -5,7 +5,7 @@ import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
 import dev.ftb.mods.ftblibrary.icon.CombinedIcon;
 import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftblibrary.icon.AnimatedIcon;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public class QuestSizeWrappedIcon extends Icon<QuestSizeWrappedIcon> {
     private static Float override;
@@ -38,7 +38,7 @@ public class QuestSizeWrappedIcon extends Icon<QuestSizeWrappedIcon> {
         return QuestSizeWrappedIcon::draw;
     }
 
-    private void draw(GuiGraphics graphics, int x, int y, int w, int h) {
+    private void draw(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
         override = questSize;
         try {
             IconHelper.renderIcon(delegate, graphics, x, y, w, h);

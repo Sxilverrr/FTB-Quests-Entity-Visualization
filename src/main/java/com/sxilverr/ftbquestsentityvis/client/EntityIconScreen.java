@@ -10,7 +10,9 @@ import dev.ftb.mods.ftblibrary.client.config.EditableConfigGroup;
 import dev.ftb.mods.ftblibrary.util.NameMap;
 import dev.ftb.mods.ftblibrary.client.config.gui.EditConfigScreen;
 import dev.ftb.mods.ftblibrary.client.gui.widget.ContextMenuItem;
+import dev.ftb.mods.ftblibrary.platform.network.Play2ServerNetworking;
 import dev.ftb.mods.ftbquests.client.gui.quests.QuestScreen;
+import dev.ftb.mods.ftbquests.net.CreateObjectMessage;
 import dev.ftb.mods.ftbquests.net.EditObjectMessage;
 import dev.ftb.mods.ftbquests.quest.Chapter;
 import dev.ftb.mods.ftbquests.quest.ChapterImage;
@@ -74,7 +76,7 @@ public final class EntityIconScreen {
         image.setPosition(x, y);
         open(SHOW_TITLE, accepted -> {
             if (accepted) {
-                dev.architectury.networking.NetworkManager.sendToServer(dev.ftb.mods.ftbquests.net.CreateObjectMessage.create(image, null, false));
+                Play2ServerNetworking.send(CreateObjectMessage.requestCreation(image));
             }
             screen.openGui();
         }, g -> image.fillConfigGroup(g.getOrCreateSubgroup("entity_image")));

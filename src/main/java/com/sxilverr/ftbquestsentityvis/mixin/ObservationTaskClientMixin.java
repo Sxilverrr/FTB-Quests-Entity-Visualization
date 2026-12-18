@@ -16,6 +16,6 @@ public abstract class ObservationTaskClientMixin {
 
     public Icon<?> getAltIcon() {
         Icon<?> icon = EntityIcon.forTask((Task) (Object) this, (IEntityVis) this);
-        return icon != null ? icon : getType().getIconSupplier();
+        return icon != null ? icon : getType().getIcon();
     }
 }

@@ -3,7 +3,7 @@ package com.sxilverr.ftbquestsentityvis.mixin;
 import com.sxilverr.ftbquestsentityvis.EntityVisSettings;
 import com.sxilverr.ftbquestsentityvis.duck.IEntityVis;
 import dev.ftb.mods.ftbquests.quest.ChapterImage;
-import net.minecraft.nbt.CompoundTag;
+import de.marhali.json5.Json5Object;
 import net.minecraft.network.FriendlyByteBuf;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -22,15 +22,15 @@ public abstract class ChapterImageMixin implements IEntityVis {
     }
 
     @Inject(method = "writeData", at = @At("TAIL"), remap = false)
-    private void ftbquestsentityvis$writeData(CompoundTag nbt, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {
+    private void ftbquestsentityvis$writeData(Json5Object json, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {
         if (ftbquestsentityvis$vis.enabled) {
-            ftbquestsentityvis$vis.write(nbt, EntityVisSettings.PREFIX);
+            ftbquestsentityvis$vis.write(json, EntityVisSettings.PREFIX);
         }
     }
 
     @Inject(method = "readData", at = @At("TAIL"), remap = false)
-    private void ftbquestsentityvis$readData(CompoundTag nbt, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {
-        ftbquestsentityvis$vis.read(nbt, EntityVisSettings.PREFIX);
+    private void ftbquestsentityvis$readData(Json5Object json, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {
+        ftbquestsentityvis$vis.read(json, EntityVisSettings.PREFIX);
     }
 
     @Inject(method = "writeNetData", at = @At("TAIL"), remap = false)

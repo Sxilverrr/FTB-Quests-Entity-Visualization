@@ -3,7 +3,8 @@ package com.sxilverr.ftbquestsentityvis.mixin;
 import com.sxilverr.ftbquestsentityvis.EntityVisSettings;
 import com.sxilverr.ftbquestsentityvis.duck.IEntityIcon;
 import dev.ftb.mods.ftbquests.quest.task.Task;
-import net.minecraft.nbt.CompoundTag;
+import de.marhali.json5.Json5Object;
+import dev.ftb.mods.ftblibrary.json5.Json5Util;
 import net.minecraft.network.FriendlyByteBuf;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -21,15 +22,15 @@ public abstract class TaskMixin implements IEntityIcon {
     }
 
     @Inject(method = "writeData", at = @At("TAIL"), remap = false)
-    private void ftbquestsentityvis$writeData(CompoundTag nbt, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {
+    private void ftbquestsentityvis$writeData(Json5Object json, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {
         if (ftbquestsentityvis$icon.enabled || ftbquestsentityvis$icon.entityId != null) {
-            nbt.put(EntityVisSettings.ICON_KEY, ftbquestsentityvis$icon.write(new CompoundTag(), ""));
+            json.add(EntityVisSettings.ICON_KEY, ftbquestsentityvis$icon.write(new Json5Object(), ""));
         }
     }
 
     @Inject(method = "readData", at = @At("TAIL"), remap = false)
-    private void ftbquestsentityvis$readData(CompoundTag nbt, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {
-        ftbquestsentityvis$icon.read(nbt.getCompoundOrEmpty(EntityVisSettings.ICON_KEY), "");
+    private void ftbquestsentityvis$readData(Json5Object json, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {
+        ftbquestsentityvis$icon.read(Json5Util.getJson5Object(json, EntityVisSettings.ICON_KEY).orElseGet(Json5Object::new), "");
     }
 
     @Inject(method = "writeNetData", at = @At("TAIL"), remap = false)

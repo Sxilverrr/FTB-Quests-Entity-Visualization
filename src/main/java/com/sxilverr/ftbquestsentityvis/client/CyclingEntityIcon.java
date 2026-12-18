@@ -5,7 +5,7 @@ import dev.ftb.mods.ftblibrary.client.icon.IconRenderer;
 import dev.ftb.mods.ftblibrary.icon.Icon;
 import dev.ftb.mods.ftbquests.quest.QuestObject;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
@@ -57,7 +57,7 @@ public class CyclingEntityIcon extends Icon<CyclingEntityIcon> {
         return CyclingEntityIcon::draw;
     }
 
-    private void draw(GuiGraphics graphics, int x, int y, int w, int h) {
+    private void draw(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
         List<EntityIcon> icons = getIcons();
         if (!icons.isEmpty()) {
             icons.get(EntityIcon.cycleIndex(settings.cycleSeconds, icons.size())).draw(graphics, x, y, w, h);

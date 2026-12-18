@@ -1,7 +1,7 @@
 @file:Suppress("UnstableApiUsage")
 
 plugins {
-    id("dev.architectury.loom")
+    id("dev.architectury.loom-no-remap")
     id("architectury-plugin")
     id("com.gradleup.shadow")
 }
@@ -39,25 +39,21 @@ configurations {
 
 repositories {
     maven("https://maven.neoforged.net/releases/")
-    maven("https://maven.architectury.dev")
     maven("https://maven.ftb.dev/releases")
 }
 
 dependencies {
     minecraft("com.mojang:minecraft:$minecraft")
-    mappings(loom.officialMojangMappings())
     "neoForge"("net.neoforged:neoforge:${common.mod.dep("neoforge_loader")}")
 
-    modCompileOnly("dev.architectury:architectury-neoforge:${common.mod.dep("architectury")}") { isTransitive = false }
-    modCompileOnly("dev.ftb.mods:ftb-library-neoforge:${common.mod.dep("ftb_library")}") { isTransitive = false }
-    modCompileOnly("dev.ftb.mods:ftb-quests-neoforge:${common.mod.dep("ftb_quests")}") { isTransitive = false }
-    modLocalRuntime("dev.architectury:architectury-neoforge:${common.mod.dep("architectury")}") { isTransitive = false }
-    modLocalRuntime("dev.ftb.mods:ftb-library-neoforge:${common.mod.dep("ftb_library")}") { isTransitive = false }
-    modLocalRuntime("dev.ftb.mods:ftb-teams-neoforge:${common.mod.dep("ftb_teams")}") { isTransitive = false }
-    modLocalRuntime("dev.ftb.mods:ftb-quests-neoforge:${common.mod.dep("ftb_quests")}") { isTransitive = false }
+    compileOnly("dev.ftb.mods:ftb-library-neoforge:${common.mod.dep("ftb_library")}") { isTransitive = false }
+    compileOnly("dev.ftb.mods:ftb-quests-neoforge:${common.mod.dep("ftb_quests")}") { isTransitive = false }
+    localRuntime("dev.ftb.mods:ftb-library-neoforge:${common.mod.dep("ftb_library")}") { isTransitive = false }
+    localRuntime("dev.ftb.mods:ftb-teams-neoforge:${common.mod.dep("ftb_teams")}") { isTransitive = false }
+    localRuntime("dev.ftb.mods:ftb-quests-neoforge:${common.mod.dep("ftb_quests")}") { isTransitive = false }
     "forgeRuntimeLibrary"("de.marhali:json5-java:3.0.0")
 
-    commonBundle(project(common.path, "namedElements")) { isTransitive = false }
+    commonBundle(project(common.path)) { isTransitive = false }
     shadowBundle(project(common.path, "transformProductionNeoForge")) { isTransitive = false }
 }
 
@@ -70,23 +66,17 @@ loom {
 
 java {
     withSourcesJar()
-    targetCompatibility = JavaVersion.VERSION_21
-    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_25
+    sourceCompatibility = JavaVersion.VERSION_25
 }
 
 tasks.jar {
     archiveClassifier = "dev"
 }
 
-tasks.remapJar {
-    input = tasks.shadowJar.get().archiveFile
-    archiveClassifier = null
-    dependsOn(tasks.shadowJar)
-}
-
 tasks.shadowJar {
     configurations = listOf(shadowBundle)
-    archiveClassifier = "dev-shadow"
+    archiveClassifier = null
     exclude("fabric.mod.json", "architectury.common.json")
 }
 
@@ -101,6 +91,10 @@ tasks.processResources {
     )
 }
 
+tasks.assemble {
+    dependsOn(tasks.shadowJar)
+}
+
 tasks.build {
     group = "versioned"
     description = "Must run through 'chiseledBuild'"
@@ -109,7 +103,7 @@ tasks.build {
 tasks.register<Copy>("buildAndCollect") {
     group = "versioned"
     description = "Must run through 'chiseledBuild'"
-    from(tasks.remapJar.get().archiveFile, tasks.remapSourcesJar.get().archiveFile)
+    from(tasks.shadowJar.get().archiveFile, tasks.named<Jar>("sourcesJar").get().archiveFile)
     into(rootProject.layout.buildDirectory.file("libs/${mod.version}/$loader"))
     dependsOn("build")
 }

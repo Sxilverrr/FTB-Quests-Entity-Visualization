@@ -1,5 +1,5 @@
 plugins {
-    id("dev.architectury.loom")
+    id("dev.architectury.loom-no-remap")
     id("architectury-plugin")
 }
 
@@ -16,7 +16,6 @@ architectury.common(stonecutter.tree.branches.mapNotNull {
 })
 
 repositories {
-    maven("https://maven.architectury.dev")
     maven("https://maven.ftb.dev/releases")
 }
 
@@ -26,18 +25,17 @@ configurations.all {
 
 dependencies {
     minecraft("com.mojang:minecraft:$minecraft")
-    mappings(loom.officialMojangMappings())
-    modImplementation("net.fabricmc:fabric-loader:${mod.dep("fabric_loader")}")
+    implementation("net.fabricmc:fabric-loader:${mod.dep("fabric_loader")}")
 
-    modCompileOnly("dev.architectury:architectury:${mod.dep("architectury")}") { isTransitive = false }
-    modCompileOnly("dev.ftb.mods:ftb-library-fabric:${mod.dep("ftb_library")}") { isTransitive = false }
-    modCompileOnly("dev.ftb.mods:ftb-quests-fabric:${mod.dep("ftb_quests")}") { isTransitive = false }
+    compileOnly("dev.ftb.mods:ftb-library:${mod.dep("ftb_library")}") { isTransitive = false }
+    compileOnly("dev.ftb.mods:ftb-quests:${mod.dep("ftb_quests")}") { isTransitive = false }
+    compileOnly("de.marhali:json5-java:3.0.0")
 }
 
 java {
     withSourcesJar()
-    targetCompatibility = JavaVersion.VERSION_21
-    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_25
+    sourceCompatibility = JavaVersion.VERSION_25
 }
 
 tasks.build {
