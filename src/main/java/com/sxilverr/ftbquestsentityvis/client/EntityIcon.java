@@ -37,6 +37,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
@@ -53,6 +54,7 @@ public class EntityIcon extends Icon {
     private static final long SPIN_PERIOD_MS = 15000L;
     private static final long ANIM_TICK_INTERVAL_MS = 50L;
     private static final float WALK_ANIM_SPEED = 0.6F;
+    private static final float DRAGON_FLAP_SPEED = 0.05F;
     private static final float MIN_CYCLE_SECONDS = 0.1F;
     private static final Map<String, String> DEFAULT_NBT = Map.of("ydtwo:twisted_warden", "{TwistedWardenIntroCompleted:1b}");
 
@@ -252,9 +254,13 @@ public class EntityIcon extends Icon {
             lastAnimTickMs += ticks * ANIM_TICK_INTERVAL_MS;
         }
         LivingEntity living = entity instanceof LivingEntity le ? le : null;
+        EnderDragon dragon = entity instanceof EnderDragon ed ? ed : null;
         for (long i = 0; i < ticks; i++) {
             if (idle) {
                 entity.tickCount++;
+                if (dragon != null) {
+                    dragon.flapTime += DRAGON_FLAP_SPEED;
+                }
             }
             if (walk && living != null) {
                 living.walkAnimation.update(WALK_ANIM_SPEED, 1.0F);
