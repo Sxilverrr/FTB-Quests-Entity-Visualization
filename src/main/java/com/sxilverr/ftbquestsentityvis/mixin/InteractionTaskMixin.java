@@ -3,7 +3,6 @@ package com.sxilverr.ftbquestsentityvis.mixin;
 import com.sxilverr.ftbquestsentityvis.EntityVisSettings;
 import com.sxilverr.ftbquestsentityvis.duck.IEntityVis;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -36,15 +35,5 @@ public abstract class InteractionTaskMixin implements IEntityVis {
     @Inject(method = "readData", at = @At("TAIL"), remap = false)
     private void ftbquestsentityvis$readData(CompoundTag nbt, CallbackInfo ci) {
         ftbquestsentityvis$vis.read(nbt, EntityVisSettings.PREFIX);
-    }
-
-    @Inject(method = "writeNetData", at = @At("TAIL"), remap = false)
-    private void ftbquestsentityvis$writeNetData(FriendlyByteBuf buf, CallbackInfo ci) {
-        ftbquestsentityvis$vis.write(buf);
-    }
-
-    @Inject(method = "readNetData", at = @At("TAIL"), remap = false)
-    private void ftbquestsentityvis$readNetData(FriendlyByteBuf buf, CallbackInfo ci) {
-        ftbquestsentityvis$vis.read(buf);
     }
 }

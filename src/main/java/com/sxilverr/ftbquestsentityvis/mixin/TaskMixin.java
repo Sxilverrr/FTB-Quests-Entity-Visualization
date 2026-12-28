@@ -4,7 +4,6 @@ import com.sxilverr.ftbquestsentityvis.EntityVisSettings;
 import com.sxilverr.ftbquestsentityvis.duck.IEntityIcon;
 import dev.ftb.mods.ftbquests.quest.task.Task;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.FriendlyByteBuf;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -38,23 +37,5 @@ public abstract class TaskMixin implements IEntityIcon {
     private void ftbquestsentityvis$readData(CompoundTag nbt, CallbackInfo ci) {
     //?}
         ftbquestsentityvis$icon.read(nbt.getCompound(EntityVisSettings.ICON_KEY), "");
-    }
-
-    @Inject(method = "writeNetData", at = @At("TAIL"), remap = false)
-    //? if >=1.21.1 {
-    /*private void ftbquestsentityvis$writeNetData(net.minecraft.network.RegistryFriendlyByteBuf buf, CallbackInfo ci) {*/
-    //?} else {
-    private void ftbquestsentityvis$writeNetData(FriendlyByteBuf buf, CallbackInfo ci) {
-    //?}
-        ftbquestsentityvis$icon.write(buf);
-    }
-
-    @Inject(method = "readNetData", at = @At("TAIL"), remap = false)
-    //? if >=1.21.1 {
-    /*private void ftbquestsentityvis$readNetData(net.minecraft.network.RegistryFriendlyByteBuf buf, CallbackInfo ci) {*/
-    //?} else {
-    private void ftbquestsentityvis$readNetData(FriendlyByteBuf buf, CallbackInfo ci) {
-    //?}
-        ftbquestsentityvis$icon.read(buf);
     }
 }

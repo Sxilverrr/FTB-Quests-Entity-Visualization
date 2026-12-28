@@ -4,7 +4,9 @@
   "package": "com.sxilverr.ftbquestsentityvis.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "BaseQuestFileMixin",
     "ChapterImageMixin",
+    "CopyChapterImageMessageMixin",
     "InteractionTaskMixin",
     "KillTaskMixin",
     "ObservationTaskMixin",
@@ -13,6 +15,7 @@
   ],
   "client": [
     "ChapterImageClientMixin",
+    "ClientQuestFileMixin",
     "ContextMenuBuilderMixin",
     "FTBQuestsCompatMixin",
     "FancyToastAnimationMixin",
