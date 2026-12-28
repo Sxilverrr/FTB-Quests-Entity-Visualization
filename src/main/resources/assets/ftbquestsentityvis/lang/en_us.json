@@ -7,6 +7,10 @@
   "ftbquestsentityvis.edit_quest_entity_icon": "Edit Quest Entity Icon",
   "ftbquestsentityvis.remove_quest_entity_icon": "Remove Quest Entity Icon",
 
+  "ftbquestsentityvis.version_mismatch": "The installed version of the mod does not match the server.\n\nInstalled: %s\nServer: %s",
+  "ftbquestsentityvis.version_mismatch.none": "not installed",
+  "ftbquestsentityvis.version_mismatch.unreadable": "The quest data could not be read. The installed version of the mod may not match the server.\n\nInstalled: %s",
+
   "ftbquestsentityvis.config.entity": "Entity",
   "ftbquestsentityvis.config.nbt": "NBT Data",
   "ftbquestsentityvis.config.nbt.tooltip": "One compound like {Color:5}, or a list like [{Color:5},{Color:11}] to cycle through several variants.",

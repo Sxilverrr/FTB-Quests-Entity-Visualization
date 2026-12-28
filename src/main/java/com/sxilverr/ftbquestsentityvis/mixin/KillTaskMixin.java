@@ -6,7 +6,6 @@ import dev.ftb.mods.ftbquests.quest.TeamData;
 import dev.ftb.mods.ftbquests.quest.task.KillTask;
 import net.minecraft.core.registries.Registries;
 import de.marhali.json5.Json5Object;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
@@ -48,15 +47,5 @@ public abstract class KillTaskMixin implements IEntityVis {
     @Inject(method = "readData", at = @At("TAIL"), remap = false)
     private void ftbquestsentityvis$readData(Json5Object json, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {
         ftbquestsentityvis$vis.read(json, EntityVisSettings.PREFIX);
-    }
-
-    @Inject(method = "writeNetData", at = @At("TAIL"), remap = false)
-    private void ftbquestsentityvis$writeNetData(net.minecraft.network.RegistryFriendlyByteBuf buf, CallbackInfo ci) {
-        ftbquestsentityvis$vis.write(buf);
-    }
-
-    @Inject(method = "readNetData", at = @At("TAIL"), remap = false)
-    private void ftbquestsentityvis$readNetData(net.minecraft.network.RegistryFriendlyByteBuf buf, CallbackInfo ci) {
-        ftbquestsentityvis$vis.read(buf);
     }
 }

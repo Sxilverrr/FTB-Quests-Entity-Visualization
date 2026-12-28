@@ -4,7 +4,6 @@ import com.sxilverr.ftbquestsentityvis.duck.OverrideMode;
 import com.sxilverr.ftbquestsentityvis.duck.SilhouetteMode;
 import de.marhali.json5.Json5Object;
 import dev.ftb.mods.ftblibrary.json5.Json5Util;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 
 import java.util.Objects;
@@ -105,47 +104,6 @@ public final class EntityVisSettings {
         skin = Json5Util.getString(json, p + "skin").orElse("");
         slimArms = Json5Util.getBoolean(json, p + "slim_arms").orElse(false);
         nameTag = Json5Util.getString(json, p + "name_tag").orElse("");
-    }
-
-    public void write(FriendlyByteBuf buf) {
-        buf.writeBoolean(enabled);
-        buf.writeUtf(entityId == null ? "" : entityId.toString());
-        buf.writeFloat(size);
-        buf.writeFloat(offsetX);
-        buf.writeFloat(offsetY);
-        buf.writeFloat(rotation);
-        buf.writeEnum(spinMode);
-        buf.writeEnum(idleMode);
-        buf.writeEnum(walkMode);
-        buf.writeEnum(silhouetteMode);
-        buf.writeBoolean(useAsQuestIcon);
-        buf.writeUtf(nbt);
-        buf.writeEnum(tagCycleMode);
-        buf.writeFloat(cycleSeconds);
-        buf.writeUtf(skin);
-        buf.writeBoolean(slimArms);
-        buf.writeUtf(nameTag);
-    }
-
-    public void read(FriendlyByteBuf buf) {
-        enabled = buf.readBoolean();
-        String id = buf.readUtf();
-        entityId = id.isEmpty() ? null : Identifier.tryParse(id);
-        size = buf.readFloat();
-        offsetX = buf.readFloat();
-        offsetY = buf.readFloat();
-        rotation = buf.readFloat();
-        spinMode = buf.readEnum(OverrideMode.class);
-        idleMode = buf.readEnum(OverrideMode.class);
-        walkMode = buf.readEnum(OverrideMode.class);
-        silhouetteMode = buf.readEnum(SilhouetteMode.class);
-        useAsQuestIcon = buf.readBoolean();
-        nbt = buf.readUtf();
-        tagCycleMode = buf.readEnum(OverrideMode.class);
-        cycleSeconds = buf.readFloat();
-        skin = buf.readUtf();
-        slimArms = buf.readBoolean();
-        nameTag = buf.readUtf();
     }
 
     public static <E extends Enum<E>> E enumOr(E fallback, String name) {

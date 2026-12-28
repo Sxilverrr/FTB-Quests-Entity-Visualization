@@ -6,7 +6,6 @@ import com.sxilverr.ftbquestsentityvis.duck.IQuestVisOptions;
 import dev.ftb.mods.ftbquests.quest.Quest;
 import de.marhali.json5.Json5Object;
 import dev.ftb.mods.ftblibrary.json5.Json5Util;
-import net.minecraft.network.FriendlyByteBuf;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -47,17 +46,5 @@ public abstract class QuestMixin implements IEntityIcon, IQuestVisOptions {
     private void ftbquestsentityvis$readData(Json5Object json, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {
         ftbquestsentityvis$questVisSize = Json5Util.getFloat(json, ftbquestsentityvis$KEY_QUEST_SIZE).orElse(1.0F);
         ftbquestsentityvis$icon.read(Json5Util.getJson5Object(json, EntityVisSettings.ICON_KEY).orElseGet(Json5Object::new), "");
-    }
-
-    @Inject(method = "writeNetData", at = @At("TAIL"), remap = false)
-    private void ftbquestsentityvis$writeNetData(net.minecraft.network.RegistryFriendlyByteBuf buf, CallbackInfo ci) {
-        buf.writeFloat(ftbquestsentityvis$questVisSize);
-        ftbquestsentityvis$icon.write(buf);
-    }
-
-    @Inject(method = "readNetData", at = @At("TAIL"), remap = false)
-    private void ftbquestsentityvis$readNetData(net.minecraft.network.RegistryFriendlyByteBuf buf, CallbackInfo ci) {
-        ftbquestsentityvis$questVisSize = buf.readFloat();
-        ftbquestsentityvis$icon.read(buf);
     }
 }
