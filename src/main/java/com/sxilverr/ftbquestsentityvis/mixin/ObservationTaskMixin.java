@@ -7,7 +7,6 @@ import dev.ftb.mods.ftbquests.quest.task.ObservationTask;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
@@ -57,15 +56,5 @@ public abstract class ObservationTaskMixin implements IEntityVis {
     @Inject(method = "readData", at = @At("TAIL"), remap = false)
     private void ftbquestsentityvis$readData(CompoundTag nbt, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {
         ftbquestsentityvis$vis.read(nbt, EntityVisSettings.PREFIX);
-    }
-
-    @Inject(method = "writeNetData", at = @At("TAIL"), remap = false)
-    private void ftbquestsentityvis$writeNetData(net.minecraft.network.RegistryFriendlyByteBuf buf, CallbackInfo ci) {
-        ftbquestsentityvis$vis.write(buf);
-    }
-
-    @Inject(method = "readNetData", at = @At("TAIL"), remap = false)
-    private void ftbquestsentityvis$readNetData(net.minecraft.network.RegistryFriendlyByteBuf buf, CallbackInfo ci) {
-        ftbquestsentityvis$vis.read(buf);
     }
 }

@@ -5,7 +5,6 @@ import com.sxilverr.ftbquestsentityvis.duck.IEntityIcon;
 import com.sxilverr.ftbquestsentityvis.duck.IQuestVisOptions;
 import dev.ftb.mods.ftbquests.quest.Quest;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.FriendlyByteBuf;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -46,17 +45,5 @@ public abstract class QuestMixin implements IEntityIcon, IQuestVisOptions {
     private void ftbquestsentityvis$readData(CompoundTag nbt, net.minecraft.core.HolderLookup.Provider registries, CallbackInfo ci) {
         ftbquestsentityvis$questVisSize = nbt.getFloatOr(ftbquestsentityvis$KEY_QUEST_SIZE, 1.0F);
         ftbquestsentityvis$icon.read(nbt.getCompoundOrEmpty(EntityVisSettings.ICON_KEY), "");
-    }
-
-    @Inject(method = "writeNetData", at = @At("TAIL"), remap = false)
-    private void ftbquestsentityvis$writeNetData(net.minecraft.network.RegistryFriendlyByteBuf buf, CallbackInfo ci) {
-        buf.writeFloat(ftbquestsentityvis$questVisSize);
-        ftbquestsentityvis$icon.write(buf);
-    }
-
-    @Inject(method = "readNetData", at = @At("TAIL"), remap = false)
-    private void ftbquestsentityvis$readNetData(net.minecraft.network.RegistryFriendlyByteBuf buf, CallbackInfo ci) {
-        ftbquestsentityvis$questVisSize = buf.readFloat();
-        ftbquestsentityvis$icon.read(buf);
     }
 }
